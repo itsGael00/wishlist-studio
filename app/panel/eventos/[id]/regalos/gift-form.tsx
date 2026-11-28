@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import type { GiftFormState } from "./actions";
 import { buttonClass, FormMessage, inputClass } from "@/components/ui";
 import { conservarDatos } from "@/lib/conservar-datos";
+import { Aviso } from "@/components/aviso";
 
 type Defaults = {
   name?: string;
@@ -76,7 +77,8 @@ export function GiftForm({
           className={inputClass}
         />
       </label>
-      <FormMessage error={state.error} message={state.message} />
+      <FormMessage error={state.error} />
+      <Aviso state={state} />
       <button type="submit" disabled={pending} className={buttonClass}>
         {pending ? "Guardando…" : submitLabel}
       </button>

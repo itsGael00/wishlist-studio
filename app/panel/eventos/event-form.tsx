@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { EventFormState } from "./actions";
 import { buttonClass, FormMessage, inputClass } from "@/components/ui";
 import { conservarDatos } from "@/lib/conservar-datos";
+import { Aviso } from "@/components/aviso";
 
 type Defaults = {
   title?: string;
@@ -65,7 +66,8 @@ export function EventForm({
           className={inputClass}
         />
       </label>
-      <FormMessage error={state.error} message={state.message} />
+      <FormMessage error={state.error} />
+      <Aviso state={state} />
       <button type="submit" disabled={pending} className={buttonClass}>
         {pending ? "Guardando…" : submitLabel}
       </button>
