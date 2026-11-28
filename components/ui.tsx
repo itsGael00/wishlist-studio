@@ -1,6 +1,18 @@
 // Estilos compartidos de formularios, para no repetir clases de Tailwind.
-export const inputClass =
-  "w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-500/30 dark:border-gray-700";
+const inputBase = "w-full rounded-lg border bg-transparent px-3 py-2 outline-none focus:ring-2";
+
+export const inputClass = `${inputBase} border-gray-300 focus:border-pink-500 focus:ring-pink-500/30 dark:border-gray-700`;
+
+// Igual que inputClass, pero con borde rojo si el campo tiene un error.
+export function fieldClass(error?: string) {
+  return error ? `${inputBase} border-red-500 focus:border-red-500 focus:ring-red-500/30` : inputClass;
+}
+
+// El mensaje de error debajo de un campo (issues #14, #29, #33).
+export function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return <span className="text-sm text-red-600 dark:text-red-400">{message}</span>;
+}
 
 export const buttonClass =
   "rounded-lg bg-pink-600 px-4 py-2 font-medium text-white hover:bg-pink-700 disabled:opacity-60";

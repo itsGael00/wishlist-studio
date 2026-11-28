@@ -4,11 +4,13 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { conErrores, type FieldErrors } from "@/lib/validacion";
 
 // Lo que regresan las acciones al formulario para mostrar mensajes.
 export type AuthState = {
   error?: string;
   message?: string;
+  fieldErrors?: FieldErrors;
   // Después de registrarse: a qué correo se mandó el código.
   pendingEmail?: string;
 };
@@ -16,9 +18,10 @@ export type AuthState = {
 // Zod valida los datos EN EL SERVIDOR. La validación del navegador
 // (required, minLength) es solo comodidad: se puede saltar.
 const credentials = z.object({
-  email: z.email("Escribe un correo válido."),
+  email: z.email("Escribe un correo válido, por ejemplo nombre@gmail.com."),
   password: z
     .string()
+    .min(1, "Escribe tu contraseña.")
     .min(8, "La contraseña debe tener al menos 8 caracteres.")
     .max(72, "La contraseña es demasiado larga."),
 });
@@ -39,7 +42,7 @@ export async function signIn(
     email: formData.get("email"),
     password: formData.get("password"),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return conErrores(parsed.error);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -64,7 +67,7 @@ export async function signUp(
     email: formData.get("email"),
     password: formData.get("password"),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return conErrores(parsed.error);
 
   const { displayName, email, password } = parsed.data;
   const origin = (await headers()).get("origin") ?? "";

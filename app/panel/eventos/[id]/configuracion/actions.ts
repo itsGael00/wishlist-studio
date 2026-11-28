@@ -3,34 +3,33 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
+import { conErrores, precio, type FieldErrors } from "@/lib/validacion";
 
-export type SettingsFormState = { error?: string; message?: string };
+export type SettingsFormState = { error?: string; message?: string; fieldErrors?: FieldErrors };
 
 // Un checkbox marcado llega como "on"; sin marcar, no llega (null).
 const checkbox = z.preprocess((v) => v === "on", z.boolean());
 
 // Número opcional: "" → null.
-const optionalNumber = (label: string) =>
-  z
-    .string()
-    .trim()
-    .transform((v) => v.replace(/[$,\s]/g, ""))
-    .refine((v) => v === "" || /^\d{1,9}(\.\d{1,2})?$/.test(v), `${label}: número no válido.`)
-    .transform((v) => (v === "" ? null : Number(v)));
+const optionalNumber = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || /^\d{1,2}$/.test(v), "Escribe un número entero, por ejemplo 2.")
+  .transform((v) => (v === "" ? null : Number(v)));
 
 const settingsSchema = z
   .object({
     show_reserver_names: checkbox,
     show_prices: checkbox,
     allow_companions: checkbox,
-    max_companions: optionalNumber("Máximo de acompañantes"),
+    max_companions: optionalNumber,
     allow_suggestions: checkbox,
-    suggestion_min_price: optionalNumber("Precio mínimo"),
-    suggestion_max_price: optionalNumber("Precio máximo"),
+    suggestion_min_price: precio({ permitirCero: true }),
+    suggestion_max_price: precio({ permitirCero: true }),
     welcome_message: z
       .string()
       .trim()
-      .max(1000, "Mensaje de bienvenida: máximo 1000 caracteres.")
+      .max(1000, "Puede tener máximo 1000 caracteres.")
       .transform((v) => (v === "" ? null : v)),
   })
   // Las mismas reglas que los CHECK de la base de datos (migración 0001),
@@ -39,15 +38,20 @@ const settingsSchema = z
     if (s.allow_companions) {
       const max = s.max_companions;
       if (max === null || !Number.isInteger(max) || max < 1 || max > 20) {
-        ctx.addIssue({ code: "custom", message: "Máximo de acompañantes: un número entero de 1 a 20." });
+        ctx.addIssue({ code: "custom", path: ["max_companions"], message: "Elige un número del 1 al 20." });
       }
     }
     if (s.allow_suggestions) {
       const { suggestion_min_price: min, suggestion_max_price: max } = s;
-      if (min === null || max === null) {
-        ctx.addIssue({ code: "custom", message: "Escribe el precio mínimo y el máximo de las sugerencias." });
-      } else if (min > max) {
-        ctx.addIssue({ code: "custom", message: "El precio mínimo no puede ser mayor que el máximo." });
+      // El rango es solo una guía para el invitado (issue #33).
+      // 0 (o vacío) = sin límite de ese lado. Solo si pones los dos
+      // (mayores a 0), el mínimo no puede pasar al máximo.
+      if (min && max && min > max) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["suggestion_max_price"],
+          message: "El máximo no puede ser menor que el mínimo.",
+        });
       }
     }
   })
@@ -55,8 +59,8 @@ const settingsSchema = z
   .transform((s) => ({
     ...s,
     max_companions: s.allow_companions ? s.max_companions : null,
-    suggestion_min_price: s.allow_suggestions ? s.suggestion_min_price : null,
-    suggestion_max_price: s.allow_suggestions ? s.suggestion_max_price : null,
+    suggestion_min_price: s.allow_suggestions ? (s.suggestion_min_price ?? 0) : null,
+    suggestion_max_price: s.allow_suggestions ? (s.suggestion_max_price ?? 0) : null,
   }));
 
 export async function updateSettings(
@@ -76,7 +80,7 @@ export async function updateSettings(
     suggestion_max_price: formData.get("suggestion_max_price") ?? "",
     welcome_message: formData.get("welcome_message") ?? "",
   });
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return conErrores(parsed.error);
 
   const { supabase } = await requireUser();
   // RLS: solo puedes editar la configuración de tus eventos.

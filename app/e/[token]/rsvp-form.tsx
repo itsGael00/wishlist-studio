@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { buttonClass, FormMessage, inputClass } from "@/components/ui";
+import { buttonClass, FormMessage, FieldError, fieldClass } from "@/components/ui";
 import type { GuestRsvp } from "@/lib/invitado";
 import type { GuestFormState } from "./actions";
 import { conservarDatos } from "@/lib/conservar-datos";
@@ -33,6 +33,7 @@ export function RsvpForm({
   maxCompanions: number;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const e = state.fieldErrors ?? {}; // errores por campo
   const [status, setStatus] = useState<GuestRsvp["status"] | null>(current?.status ?? null);
   // Si ya respondió, primero ve su respuesta y un botón "Cambiar".
   const [editing, setEditing] = useState(current === null);
@@ -73,7 +74,7 @@ export function RsvpForm({
   }
 
   return (
-    <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
+    <form noValidate action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Tu nombre *</span>
         <input
@@ -82,8 +83,10 @@ export function RsvpForm({
           maxLength={80}
           autoComplete="name"
           defaultValue={current?.guest_name ?? defaultName}
-          className={inputClass}
+          className={fieldClass(e.name)}
+          aria-invalid={!!e.name}
         />
+        <FieldError message={e.name} />
       </label>
 
       <fieldset className="flex flex-col gap-2">
@@ -111,6 +114,7 @@ export function RsvpForm({
             </label>
           ))}
         </div>
+        <FieldError message={e.status} />
       </fieldset>
 
       {/* RF-21: el campo solo existe si el anfitrión permite acompañantes. */}
@@ -120,7 +124,8 @@ export function RsvpForm({
           <select
             name="companions"
             defaultValue={Math.min(current?.companions ?? 0, maxCompanions)}
-            className={inputClass}
+            className={fieldClass(e.companions)}
+            aria-invalid={!!e.companions}
           >
             {Array.from({ length: maxCompanions + 1 }, (_, n) => (
               <option key={n} value={n}>
@@ -128,6 +133,7 @@ export function RsvpForm({
               </option>
             ))}
           </select>
+          <FieldError message={e.companions} />
         </label>
       )}
 
@@ -139,8 +145,10 @@ export function RsvpForm({
           rows={2}
           defaultValue={current?.note ?? ""}
           placeholder="¡Felicidades!"
-          className={inputClass}
+          className={fieldClass(e.note)}
+          aria-invalid={!!e.note}
         />
+        <FieldError message={e.note} />
       </label>
 
       <FormMessage error={state.error} />
