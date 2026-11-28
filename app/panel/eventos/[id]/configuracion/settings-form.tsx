@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import type { SettingsFormState } from "./actions";
 import { buttonClass, FormMessage, inputClass } from "@/components/ui";
 import { conservarDatos } from "@/lib/conservar-datos";
+import { Aviso } from "@/components/aviso";
 
 export type Settings = {
   show_reserver_names: boolean;
@@ -153,7 +154,8 @@ export function SettingsForm({
         />
       </label>
 
-      <FormMessage error={state.error} message={state.message} />
+      <FormMessage error={state.error} />
+      <Aviso state={state} />
       <button type="submit" disabled={pending} className={buttonClass}>
         {pending ? "Guardando…" : "Guardar configuración"}
       </button>
