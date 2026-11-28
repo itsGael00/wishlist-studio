@@ -6,6 +6,7 @@ import { buttonClass, FormMessage, inputClass } from "@/components/ui";
 import { formatearPrecio } from "@/lib/precios";
 import type { GuestGift } from "@/lib/invitado";
 import type { GuestFormState } from "./actions";
+import { conservarDatos } from "@/lib/conservar-datos";
 
 const smallButton =
   "rounded-lg border border-gray-300 px-3 py-2 text-sm hover:border-pink-500 dark:border-gray-700";
@@ -91,7 +92,7 @@ export function GiftCard({
       )}
 
       {!gift.reserved && open && (
-        <form action={formAction} className="flex flex-col gap-2">
+        <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-2">
           <label className="flex flex-col gap-1">
             <span className="text-sm font-medium">Tu nombre</span>
             <input

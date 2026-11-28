@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import type { SettingsFormState } from "./actions";
 import { buttonClass, FormMessage, inputClass } from "@/components/ui";
+import { conservarDatos } from "@/lib/conservar-datos";
 
 export type Settings = {
   show_reserver_names: boolean;
@@ -60,7 +61,7 @@ export function SettingsForm({
   const [suggestions, setSuggestions] = useState(defaults.allow_suggestions);
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-6">
       <Toggle
         name="show_reserver_names"
         label="Mostrar quién apartó"

@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { buttonClass, FormMessage, inputClass } from "@/components/ui";
 import type { GuestRsvp } from "@/lib/invitado";
 import type { GuestFormState } from "./actions";
+import { conservarDatos } from "@/lib/conservar-datos";
 
 const OPTIONS: { value: GuestRsvp["status"]; label: string }[] = [
   { value: "yes", label: "Sí voy 🎉" },
@@ -72,7 +73,7 @@ export function RsvpForm({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Tu nombre *</span>
         <input
