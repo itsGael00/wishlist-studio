@@ -14,8 +14,9 @@ import {
   suggestGift,
   type ActionResult,
 } from "@/lib/invitado";
+import { conErrores, precio, REVISA_CAMPOS, type FieldErrors } from "@/lib/validacion";
 
-export type GuestFormState = { error?: string; message?: string };
+export type GuestFormState = { error?: string; message?: string; fieldErrors?: FieldErrors };
 
 // Mensajes en español para cada "status" que regresan las funciones guest_*.
 const MESSAGES: Record<Exclude<ActionResult["status"], "ok">, string> = {
@@ -27,7 +28,7 @@ const MESSAGES: Record<Exclude<ActionResult["status"], "ok">, string> = {
   limit: "Ya apartaste 5 regalos, el máximo por persona.",
   too_fast: "Vas muy rápido 😅 Espera unos minutos y vuelve a intentar.",
   disabled: "Las sugerencias de regalo están desactivadas para este evento.",
-  out_of_range: "El precio debe estar dentro del rango que puso el anfitrión.",
+  out_of_range: "El precio debe ser mayor a 0.",
   suggest_limit: "Ya sugeriste 3 regalos, el máximo por persona.",
 };
 
@@ -35,7 +36,7 @@ const guestName = z
   .string()
   .trim()
   .min(1, "Escribe tu nombre.")
-  .max(80, "Nombre: máximo 80 caracteres.");
+  .max(80, "Tu nombre puede tener máximo 80 caracteres.");
 
 // ---------------------------------------------------------------------
 // 1. Escribir el código de acceso
@@ -97,7 +98,7 @@ export async function reserve(
     return { error: "Regalo no válido." };
   }
   const name = guestName.safeParse(formData.get("name") ?? "");
-  if (!name.success) return { error: name.error.issues[0].message };
+  if (!name.success) return { error: REVISA_CAMPOS, fieldErrors: { name: name.error.issues[0].message } };
 
   try {
     const result = await reserveGift(
@@ -146,7 +147,7 @@ const rsvpSchema = z.object({
   note: z
     .string()
     .trim()
-    .max(500, "Mensaje: máximo 500 caracteres.")
+    .max(500, "Puede tener máximo 500 caracteres.")
     .transform((v) => (v === "" ? null : v)),
 });
 
@@ -164,7 +165,7 @@ export async function submitRsvp(
     companions: formData.get("companions") ?? "0",
     note: formData.get("note") ?? "",
   });
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return conErrores(parsed.error);
 
   try {
     // Las reglas de acompañantes (RN-07) las revisa la base de datos.
@@ -186,7 +187,8 @@ export async function submitRsvp(
 
 // ---------------------------------------------------------------------
 // 5. Sugerir un regalo (RF-25). Queda apartado por quien lo sugiere.
-//    El rango de precio lo revisa la base de datos (RN-02).
+//    El rango del anfitrión es solo una guía (issue #33): se acepta
+//    cualquier precio mayor a 0. La base de datos lo revisa también.
 // ---------------------------------------------------------------------
 const suggestSchema = z.object({
   name: guestName,
@@ -194,18 +196,14 @@ const suggestSchema = z.object({
     .string()
     .trim()
     .min(1, "Escribe qué regalo quieres llevar.")
-    .max(120, "Regalo: máximo 120 caracteres."),
-  // "1,299.50" o "$1299.5" → 1299.5. Aquí el precio es obligatorio.
-  price: z
-    .string()
-    .trim()
-    .transform((v) => v.replace(/[$,\s]/g, ""))
-    .refine((v) => /^\d{1,9}(\.\d{1,2})?$/.test(v), "Escribe el precio aproximado (ejemplo: 450).")
-    .transform(Number),
+    .max(120, "Puede tener máximo 120 caracteres."),
+  // "1,299.50" o "$1299.5" → 1299.5. Opcional: vacío = sin precio.
+  // Si lo escribe, debe ser mayor a 0.
+  price: precio(),
   description: z
     .string()
     .trim()
-    .max(300, "Detalles: máximo 300 caracteres.")
+    .max(300, "Puede tener máximo 300 caracteres.")
     .transform((v) => (v === "" ? null : v)),
 });
 
@@ -222,7 +220,7 @@ export async function submitSuggestion(
     price: formData.get("price") ?? "",
     description: formData.get("description") ?? "",
   });
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return conErrores(parsed.error);
 
   try {
     const result = await suggestGift(

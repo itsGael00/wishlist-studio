@@ -109,17 +109,16 @@ async function Guest({ params }: { params: Promise<{ token: string }> }) {
             ))}
           </ul>
         )}
-        {settings.allow_suggestions &&
-          settings.suggestion_min_price !== null &&
-          settings.suggestion_max_price !== null && (
-            <SuggestForm
-              action={submitSuggestion.bind(null, token)}
-              defaultName={defaultName}
-              minPrice={Number(settings.suggestion_min_price)}
-              maxPrice={Number(settings.suggestion_max_price)}
-              remaining={Math.max(0, 3 - page.my_suggestions)}
-            />
-          )}
+        {settings.allow_suggestions && (
+          <SuggestForm
+            action={submitSuggestion.bind(null, token)}
+            defaultName={defaultName}
+            // 0 o vacío = sin límite de ese lado (solo es una guía).
+            minPrice={Number(settings.suggestion_min_price ?? 0)}
+            maxPrice={Number(settings.suggestion_max_price ?? 0)}
+            remaining={Math.max(0, 3 - page.my_suggestions)}
+          />
+        )}
       </section>
     </>
   );

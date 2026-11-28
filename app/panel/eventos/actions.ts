@@ -5,30 +5,34 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { localInputToIso } from "@/lib/fechas";
+import { conErrores, REVISA_CAMPOS, type FieldErrors } from "@/lib/validacion";
 
-export type EventFormState = { error?: string; message?: string };
+export type EventFormState = { error?: string; message?: string; fieldErrors?: FieldErrors };
 
 // Campos vacíos del formulario llegan como "", los guardamos como null.
-const optionalText = (max: number, label: string) =>
+const optionalText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max, `${label}: máximo ${max} caracteres.`)
+    .max(max, `Puede tener máximo ${max} caracteres.`)
     .transform((v) => (v === "" ? null : v));
 
 const eventSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(1, "Escribe un título.")
-    .max(120, "Título: máximo 120 caracteres."),
-  description: optionalText(2000, "Descripción"),
-  location_text: optionalText(200, "Lugar"),
+    .min(1, "Escribe el nombre del evento.")
+    .max(120, "El nombre es muy largo (máximo 120 caracteres)."),
+  description: optionalText(2000),
+  location_text: optionalText(200),
+  // La fecha es obligatoria (issue #14): sin ella el invitado no sabe cuándo es.
   starts_at: z
     .string()
     .trim()
-    .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v), "Fecha no válida.")
-    .transform((v) => (v === "" ? null : localInputToIso(v))),
+    .min(1, "Elige la fecha y la hora del evento.")
+    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Fecha no válida.")
+    .refine((v) => !Number.isNaN(new Date(`${v}:00-06:00`).getTime()), "Fecha no válida.")
+    .transform((v) => localInputToIso(v)),
 });
 
 function readForm(formData: FormData) {
@@ -45,7 +49,12 @@ export async function createEvent(
   formData: FormData,
 ): Promise<EventFormState> {
   const parsed = readForm(formData);
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return conErrores(parsed.error);
+  // Un evento nuevo no puede ser en el pasado. (Al editar sí se permite,
+  // por si quieres corregir algo de un evento que ya pasó.)
+  if (new Date(parsed.data.starts_at) < new Date()) {
+    return { error: REVISA_CAMPOS, fieldErrors: { starts_at: "Esa fecha ya pasó." } };
+  }
 
   const { supabase } = await requireUser();
   // owner_id lo pone la base de datos (default auth.uid()) y RLS lo verifica.
@@ -69,7 +78,7 @@ export async function updateEvent(
   if (!z.uuid().safeParse(eventId).success) return { error: "Evento no válido." };
 
   const parsed = readForm(formData);
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return conErrores(parsed.error);
 
   const { supabase } = await requireUser();
   // RLS solo deja editar eventos propios. Si el evento es de otra persona,

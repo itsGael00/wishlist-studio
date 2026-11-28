@@ -4,15 +4,16 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
+import { conErrores, linkTienda, precio, type FieldErrors } from "@/lib/validacion";
 
-export type GiftFormState = { error?: string; message?: string };
+export type GiftFormState = { error?: string; message?: string; fieldErrors?: FieldErrors };
 
 // Campos vacíos del formulario llegan como "", los guardamos como null.
-const optionalText = (max: number, label: string) =>
+const optionalText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max, `${label}: máximo ${max} caracteres.`)
+    .max(max, `Puede tener máximo ${max} caracteres.`)
     .transform((v) => (v === "" ? null : v));
 
 const giftSchema = z.object({
@@ -20,29 +21,12 @@ const giftSchema = z.object({
     .string()
     .trim()
     .min(1, "Escribe el nombre del regalo.")
-    .max(120, "Nombre: máximo 120 caracteres."),
-  description: optionalText(1000, "Descripción"),
-  // "1,299.50" o "1299.5" → 1299.5. Vacío → null (precio opcional).
-  price_estimate: z
-    .string()
-    .trim()
-    .transform((v) => v.replace(/[$,\s]/g, ""))
-    .refine((v) => v === "" || /^\d{1,9}(\.\d{1,2})?$/.test(v), "Precio no válido (ejemplo: 1299.50).")
-    .transform((v) => (v === "" ? null : Number(v))),
+    .max(120, "El nombre es muy largo (máximo 120 caracteres)."),
+  description: optionalText(1000),
+  // Opcional, pero si lo escribes debe ser mayor a 0 (issue #33).
+  price_estimate: precio(),
   // Solo links https:// (la base de datos también lo exige con un CHECK).
-  store_url: z
-    .string()
-    .trim()
-    .max(500, "Link: máximo 500 caracteres.")
-    .refine((v) => {
-      if (v === "") return true;
-      try {
-        return new URL(v).protocol === "https:";
-      } catch {
-        return false;
-      }
-    }, "El link debe empezar con https://")
-    .transform((v) => (v === "" ? null : v)),
+  store_url: linkTienda,
 });
 
 function readForm(formData: FormData) {
@@ -63,7 +47,7 @@ export async function createGift(
 ): Promise<GiftFormState> {
   if (!uuid.safeParse(eventId).success) return { error: "Evento no válido." };
   const parsed = readForm(formData);
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return conErrores(parsed.error);
 
   const { supabase } = await requireUser();
 
@@ -97,7 +81,7 @@ export async function updateGift(
     return { error: "Regalo no válido." };
   }
   const parsed = readForm(formData);
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return conErrores(parsed.error);
 
   const { supabase } = await requireUser();
   const { data, error } = await supabase

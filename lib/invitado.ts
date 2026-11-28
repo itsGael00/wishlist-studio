@@ -207,7 +207,7 @@ export function saveRsvp(
 export function suggestGift(
   inviteToken: string,
   guestToken: string,
-  suggestion: { name: string; giftName: string; price: number; description: string | null },
+  suggestion: { name: string; giftName: string; price: number | null; description: string | null },
   ip: string,
 ) {
   return rpc<ActionResult>("guest_suggest", {

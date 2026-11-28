@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { SettingsFormState } from "./actions";
-import { buttonClass, FormMessage, inputClass } from "@/components/ui";
+import { buttonClass, FormMessage, FieldError, fieldClass } from "@/components/ui";
 import { conservarDatos } from "@/lib/conservar-datos";
 import { Aviso } from "@/components/aviso";
 
@@ -55,6 +55,7 @@ export function SettingsForm({
   defaults: Settings;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const e = state.fieldErrors ?? {}; // errores por campo
   // Estos interruptores muestran u ocultan campos, por eso viven en el estado.
   const [showNames, setShowNames] = useState(defaults.show_reserver_names);
   const [showPrices, setShowPrices] = useState(defaults.show_prices);
@@ -62,7 +63,7 @@ export function SettingsForm({
   const [suggestions, setSuggestions] = useState(defaults.allow_suggestions);
 
   return (
-    <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-6">
+    <form noValidate action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-6">
       <Toggle
         name="show_reserver_names"
         label="Mostrar quién apartó"
@@ -97,8 +98,10 @@ export function SettingsForm({
               max={20}
               required
               defaultValue={defaults.max_companions ?? 1}
-              className={inputClass}
+              className={fieldClass(e.max_companions)}
+              aria-invalid={!!e.max_companions}
             />
+            <FieldError message={e.max_companions} />
           </label>
         )}
       </div>
@@ -107,33 +110,38 @@ export function SettingsForm({
         <Toggle
           name="allow_suggestions"
           label="Sugerencia de regalo"
-          help="Los invitados pueden agregar un regalo que no esté en tu lista, dentro de un rango de precio."
+          help="Los invitados pueden agregar un regalo que no esté en tu lista. El rango de precio es solo una guía para ellos."
           checked={suggestions}
           onChange={setSuggestions}
         />
         {suggestions && (
           <div className="ml-8 grid grid-cols-2 gap-3">
+            <p className="col-span-2 text-sm text-gray-600 dark:text-gray-400">
+              Pon 0 (o déjalo vacío) para no poner límite de ese lado.
+            </p>
             <label className="flex flex-col gap-1">
               <span className="text-sm font-medium">Precio mínimo (MXN)</span>
               <input
                 name="suggestion_min_price"
                 inputMode="decimal"
-                required
                 defaultValue={defaults.suggestion_min_price ?? ""}
-                placeholder="300"
-                className={inputClass}
+                placeholder="0 = sin mínimo"
+                className={fieldClass(e.suggestion_min_price)}
+                aria-invalid={!!e.suggestion_min_price}
               />
+              <FieldError message={e.suggestion_min_price} />
             </label>
             <label className="flex flex-col gap-1">
               <span className="text-sm font-medium">Precio máximo (MXN)</span>
               <input
                 name="suggestion_max_price"
                 inputMode="decimal"
-                required
                 defaultValue={defaults.suggestion_max_price ?? ""}
-                placeholder="1500"
-                className={inputClass}
+                placeholder="0 = sin máximo"
+                className={fieldClass(e.suggestion_max_price)}
+                aria-invalid={!!e.suggestion_max_price}
               />
+              <FieldError message={e.suggestion_max_price} />
             </label>
           </div>
         )}
@@ -150,8 +158,10 @@ export function SettingsForm({
           maxLength={1000}
           defaultValue={defaults.welcome_message ?? ""}
           placeholder="¡Gracias por acompañarme! 💕"
-          className={inputClass}
+          className={fieldClass(e.welcome_message)}
+          aria-invalid={!!e.welcome_message}
         />
+        <FieldError message={e.welcome_message} />
       </label>
 
       <FormMessage error={state.error} />

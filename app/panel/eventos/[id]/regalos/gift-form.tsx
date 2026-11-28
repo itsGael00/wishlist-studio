@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import type { GiftFormState } from "./actions";
-import { buttonClass, FormMessage, inputClass } from "@/components/ui";
+import { buttonClass, FormMessage, FieldError, fieldClass } from "@/components/ui";
 import { conservarDatos } from "@/lib/conservar-datos";
 import { Aviso } from "@/components/aviso";
 
@@ -26,6 +26,7 @@ export function GiftForm({
   resetOnSuccess?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const e = state.fieldErrors ?? {}; // errores por campo
   const formRef = useRef<HTMLFormElement>(null);
 
   // Al agregar un regalo con éxito, limpiamos el formulario para el siguiente.
@@ -34,7 +35,7 @@ export function GiftForm({
   }, [state, resetOnSuccess]);
 
   return (
-    <form ref={formRef} action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
+    <form ref={formRef} noValidate action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Nombre *</span>
         <input
@@ -43,8 +44,10 @@ export function GiftForm({
           maxLength={120}
           defaultValue={defaults.name}
           placeholder="Audífonos inalámbricos"
-          className={inputClass}
+          className={fieldClass(e.name)}
+          aria-invalid={!!e.name}
         />
+        <FieldError message={e.name} />
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Precio aproximado (MXN)</span>
@@ -53,8 +56,10 @@ export function GiftForm({
           inputMode="decimal"
           defaultValue={defaults.price_estimate ?? ""}
           placeholder="1299.50"
-          className={inputClass}
+          className={fieldClass(e.price_estimate)}
+          aria-invalid={!!e.price_estimate}
         />
+        <FieldError message={e.price_estimate} />
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Link de la tienda</span>
@@ -63,9 +68,11 @@ export function GiftForm({
           type="url"
           maxLength={500}
           defaultValue={defaults.store_url ?? ""}
-          placeholder="https://…"
-          className={inputClass}
+          placeholder="Pega aquí el link del producto"
+          className={fieldClass(e.store_url)}
+          aria-invalid={!!e.store_url}
         />
+        <FieldError message={e.store_url} />
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Descripción (color, talla, modelo…)</span>
@@ -74,8 +81,10 @@ export function GiftForm({
           rows={3}
           maxLength={1000}
           defaultValue={defaults.description ?? ""}
-          className={inputClass}
+          className={fieldClass(e.description)}
+          aria-invalid={!!e.description}
         />
+        <FieldError message={e.description} />
       </label>
       <FormMessage error={state.error} />
       <Aviso state={state} />

@@ -2,11 +2,12 @@
 
 import { useActionState } from "react";
 import { confirmSignup, signUp, type AuthState } from "@/app/auth/actions";
-import { buttonClass, FormMessage, inputClass } from "@/components/ui";
+import { buttonClass, FormMessage, FieldError, fieldClass, inputClass } from "@/components/ui";
 import { conservarDatos } from "@/lib/conservar-datos";
 
 export function SignUpForm() {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(signUp, {});
+  const e = state.fieldErrors ?? {}; // errores por campo
 
   // Paso 2: ya se mandó el correo → pedimos el código.
   if (state.pendingEmail) {
@@ -15,14 +16,18 @@ export function SignUpForm() {
 
   // Paso 1: datos de la cuenta.
   return (
-    <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
+    <form noValidate action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Tu nombre</span>
-        <input name="displayName" required maxLength={80} autoComplete="name" className={inputClass} />
+        <input name="displayName" required maxLength={80} autoComplete="name" className={fieldClass(e.displayName)}
+        aria-invalid={!!e.displayName} />
+        <FieldError message={e.displayName} />
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Correo</span>
-        <input name="email" type="email" autoComplete="email" required className={inputClass} />
+        <input name="email" type="email" autoComplete="email" required className={fieldClass(e.email)}
+        aria-invalid={!!e.email} />
+        <FieldError message={e.email} />
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Contraseña (mínimo 8 caracteres)</span>
@@ -32,8 +37,10 @@ export function SignUpForm() {
           autoComplete="new-password"
           required
           minLength={8}
-          className={inputClass}
+          className={fieldClass(e.password)}
+          aria-invalid={!!e.password}
         />
+        <FieldError message={e.password} />
       </label>
       <FormMessage error={state.error} />
       <button type="submit" disabled={pending} className={buttonClass}>

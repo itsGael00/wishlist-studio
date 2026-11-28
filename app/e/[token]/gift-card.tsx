@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { ConfirmButton } from "@/components/confirm-button";
-import { buttonClass, FormMessage, inputClass } from "@/components/ui";
+import { buttonClass, FormMessage, FieldError, fieldClass } from "@/components/ui";
 import { formatearPrecio } from "@/lib/precios";
 import type { GuestGift } from "@/lib/invitado";
 import type { GuestFormState } from "./actions";
@@ -26,6 +26,7 @@ export function GiftCard({
 }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(reserve, {});
+  const e = state.fieldErrors ?? {}; // errores por campo
 
   return (
     <li
@@ -92,7 +93,7 @@ export function GiftCard({
       )}
 
       {!gift.reserved && open && (
-        <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-2">
+        <form noValidate action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-2">
           <label className="flex flex-col gap-1">
             <span className="text-sm font-medium">Tu nombre</span>
             <input
@@ -102,8 +103,10 @@ export function GiftCard({
               defaultValue={defaultName}
               autoComplete="name"
               placeholder="Como te conoce el festejado"
-              className={inputClass}
+              className={fieldClass(e.name)}
+              aria-invalid={!!e.name}
             />
+            <FieldError message={e.name} />
           </label>
           <p className="text-xs text-gray-600 dark:text-gray-400">
             Los demás invitados no verán tu nombre, solo que ya está apartado.
