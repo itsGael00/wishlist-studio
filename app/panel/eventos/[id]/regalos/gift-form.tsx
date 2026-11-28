@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import type { GiftFormState } from "./actions";
 import { buttonClass, FormMessage, inputClass } from "@/components/ui";
+import { conservarDatos } from "@/lib/conservar-datos";
 
 type Defaults = {
   name?: string;
@@ -32,7 +33,7 @@ export function GiftForm({
   }, [state, resetOnSuccess]);
 
   return (
-    <form ref={formRef} action={formAction} className="flex flex-col gap-4">
+    <form ref={formRef} action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Nombre *</span>
         <input

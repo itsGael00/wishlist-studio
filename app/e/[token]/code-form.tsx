@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { GuestFormState } from "./actions";
 import { buttonClass, FormMessage, inputClass } from "@/components/ui";
+import { conservarDatos } from "@/lib/conservar-datos";
 
 // Pantalla para escribir el código de acceso.
 export function CodeForm({
@@ -13,7 +14,7 @@ export function CodeForm({
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-left">
         <span className="text-sm font-medium">Código de acceso</span>
         <input

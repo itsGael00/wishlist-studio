@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { confirmSignup, signUp, type AuthState } from "@/app/auth/actions";
 import { buttonClass, FormMessage, inputClass } from "@/components/ui";
+import { conservarDatos } from "@/lib/conservar-datos";
 
 export function SignUpForm() {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(signUp, {});
@@ -14,7 +15,7 @@ export function SignUpForm() {
 
   // Paso 1: datos de la cuenta.
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Tu nombre</span>
         <input name="displayName" required maxLength={80} autoComplete="name" className={inputClass} />
@@ -49,7 +50,7 @@ function VerifyCodeForm({ email, initialMessage }: { email: string; initialMessa
   });
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
       <input type="hidden" name="email" value={email} />
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Código de 6 dígitos</span>

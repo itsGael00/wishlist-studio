@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { EventFormState } from "./actions";
 import { buttonClass, FormMessage, inputClass } from "@/components/ui";
+import { conservarDatos } from "@/lib/conservar-datos";
 
 type Defaults = {
   title?: string;
@@ -24,7 +25,7 @@ export function EventForm({
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Título *</span>
         <input

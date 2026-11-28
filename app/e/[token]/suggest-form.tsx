@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { buttonClass, FormMessage, inputClass } from "@/components/ui";
 import { formatearPrecio } from "@/lib/precios";
 import type { GuestFormState } from "./actions";
+import { conservarDatos } from "@/lib/conservar-datos";
 
 // "Sugerir un regalo" (RF-25). Empieza cerrado para no estorbar:
 // la mayoría de invitados solo elige de la lista.
@@ -54,7 +55,7 @@ export function SuggestForm({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-3 rounded-lg border border-pink-200 p-4 dark:border-pink-900">
+    <form action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-3 rounded-lg border border-pink-200 p-4 dark:border-pink-900">
       <p className="text-sm text-gray-600 dark:text-gray-400">
         El precio debe estar entre <strong>{range}</strong>. El regalo quedará apartado a tu
         nombre; los demás invitados solo verán que ya está apartado.
