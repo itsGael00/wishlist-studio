@@ -30,17 +30,28 @@ const eventSchema = z.object({
     .string()
     .trim()
     .min(1, "Elige la fecha y la hora del evento.")
+    .refine((v) => !v.startsWith("T"), "Elige la fecha.")
+    .refine((v) => !v.endsWith("T"), "Elige la hora.")
     .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Fecha no válida.")
     .refine((v) => !Number.isNaN(new Date(`${v}:00-06:00`).getTime()), "Fecha no válida.")
     .transform((v) => localInputToIso(v)),
 });
+
+// La fecha y la hora llegan en dos campos (components/fecha-hora.tsx).
+// Las juntamos como "2027-01-30T19:00". Si falta una, queda "T19:00" o
+// "2027-01-30T" y el esquema de arriba dice cuál falta.
+function juntarFechaHora(formData: FormData) {
+  const fecha = String(formData.get("starts_at_date") ?? "").trim();
+  const hora = String(formData.get("starts_at_time") ?? "").trim();
+  return fecha === "" && hora === "" ? "" : `${fecha}T${hora}`;
+}
 
 function readForm(formData: FormData) {
   return eventSchema.safeParse({
     title: formData.get("title") ?? "",
     description: formData.get("description") ?? "",
     location_text: formData.get("location_text") ?? "",
-    starts_at: formData.get("starts_at") ?? "",
+    starts_at: juntarFechaHora(formData),
   });
 }
 

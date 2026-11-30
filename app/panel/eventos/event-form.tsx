@@ -5,6 +5,7 @@ import type { EventFormState } from "./actions";
 import { buttonClass, FormMessage, FieldError, fieldClass } from "@/components/ui";
 import { conservarDatos } from "@/lib/conservar-datos";
 import { Aviso } from "@/components/aviso";
+import { FechaHora } from "@/components/fecha-hora";
 
 type Defaults = {
   title?: string;
@@ -41,17 +42,7 @@ export function EventForm({
         />
         <FieldError message={e.title} />
       </label>
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">Fecha y hora (hora de Monterrey) *</span>
-        <input
-          name="starts_at"
-          type="datetime-local"
-          defaultValue={defaults.starts_at_local}
-          className={fieldClass(e.starts_at)}
-          aria-invalid={!!e.starts_at}
-        />
-        <FieldError message={e.starts_at} />
-      </label>
+      <FechaHora defaultValue={defaults.starts_at_local} error={e.starts_at} />
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Lugar</span>
         <input
