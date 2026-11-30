@@ -102,13 +102,16 @@ async function Attendance({ params }: { params: Promise<{ id: string }> }) {
                 {r.note && <p className="text-sm break-words whitespace-pre-line">“{r.note}”</p>}
                 <form action={deleteRsvp.bind(null, id, r.id)}>
                   <ConfirmButton
+                    title={`¿Eliminar a ${r.guest_name}?`}
                     question={
-                      `¿Borrar la confirmación de ${r.guest_name}?\n\n` +
-                      "Si ya generaste un código nuevo y esta persona no tiene regalos apartados, perderá el acceso."
+                      "Se borra su confirmación, los regalos que apartó vuelven a estar disponibles " +
+                      "y, si abre el link otra vez, tendrá que escribir el código.\n\n" +
+                      "Si no quieres que vuelva a entrar, genera también un código nuevo en la pestaña Evento."
                     }
+                    confirmLabel="Sí, eliminar"
                     className="rounded border border-gray-300 px-2 py-1 text-sm text-red-700 hover:border-pink-500 dark:border-gray-700 dark:text-red-400"
                   >
-                    Borrar
+                    Eliminar invitado
                   </ConfirmButton>
                 </form>
               </li>
