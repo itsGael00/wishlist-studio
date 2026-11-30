@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { formatearFecha } from "@/lib/fechas";
-import { isInviteToken, loadGuestPage, readGuestToken } from "@/lib/invitado";
+import { isInviteToken, loadEventStatus, loadGuestPage, readGuestToken } from "@/lib/invitado";
 import { cancel, reserve, submitAccessCode, submitRsvp, submitSuggestion } from "./actions";
 import { CodeForm } from "./code-form";
 import { GiftCard } from "./gift-card";
@@ -37,6 +37,20 @@ async function Guest({ params }: { params: Promise<{ token: string }> }) {
   if (page.status === "not_found") notFound();
 
   if (page.status === "need_code") {
+    // Issue #27: si el anfitrión no ha publicado el evento, en vez de pedir
+    // el código decimos "Muy pronto". (Solo lo preguntamos aquí, cuando no
+    // hay acceso, para no hacer una consulta extra en cada visita normal.)
+    if ((await loadEventStatus(token)) === "draft") {
+      return (
+        <section className="flex flex-1 flex-col justify-center gap-3 py-8 text-center">
+          <h1 className="text-2xl font-bold">🎁 Muy pronto</h1>
+          <p className="text-gray-600 dark:text-gray-400">
+            Quien te invitó todavía está preparando la mesa de regalos. Vuelve a abrir este link
+            en unos días.
+          </p>
+        </section>
+      );
+    }
     return (
       <section className="flex flex-1 flex-col justify-center gap-6 py-8 text-center">
         <div className="flex flex-col gap-2">
