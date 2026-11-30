@@ -128,6 +128,14 @@ export type GuestPage =
       my_suggestions: number; // cuántos regalos ha sugerido este invitado (máx. 3)
     };
 
+// "draft" (borrador), "published", "closed" o null si el link no existe.
+// Solo el estado: no revela nada más del evento (migración 0009).
+export function loadEventStatus(inviteToken: string) {
+  return rpc<"draft" | "published" | "closed" | null>("guest_event_status", {
+    p_invite_token: inviteToken,
+  });
+}
+
 export function loadGuestPage(inviteToken: string, guestToken: string) {
   return rpc<GuestPage>("guest_page", {
     p_invite_token: inviteToken,

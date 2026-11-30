@@ -13,11 +13,13 @@ export function ShareBox({
   code,
   eventTitle,
   regenerate,
+  unpublish,
 }: {
   link: string;
   code: string; // ya formateado: "K7P-2XZ"
   eventTitle: string;
   regenerate: () => Promise<void>;
+  unpublish: () => Promise<void>;
 }) {
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -96,6 +98,21 @@ export function ShareBox({
         <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
           Úsalo si el código llegó a alguien que no debía tenerlo.
         </p>
+      </form>
+
+      <form action={unpublish}>
+        <ConfirmButton
+          title="¿Regresar a borrador?"
+          question={
+            "Mientras sea borrador, nadie podrá entrar: quien abra el link verá “Muy pronto”.\n\n" +
+            "No se borra nada: regalos, apartados y confirmaciones se quedan como están. " +
+            "Cuando lo vuelvas a publicar, el link y el código siguen siendo los mismos."
+          }
+          confirmLabel="Sí, pausar"
+          className="text-xs text-gray-600 underline dark:text-gray-400"
+        >
+          Regresar a borrador (pausar el evento)
+        </ConfirmButton>
       </form>
     </section>
   );

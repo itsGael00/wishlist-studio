@@ -106,6 +106,36 @@ export async function updateEvent(
   return { message: "Cambios guardados ✅" };
 }
 
+// Publicar el evento (issue #27): desde aquí los invitados ya pueden entrar
+// y en el panel aparecen el link y el código. Solo pedimos la fecha (los
+// regalos son opcionales). La página muestra lo mismo; aquí se vuelve a
+// revisar por si alguien se salta el botón.
+export async function publishEvent(eventId: string) {
+  if (!z.uuid().safeParse(eventId).success) return;
+
+  const { supabase } = await requireUser();
+  const { data: event } = await supabase
+    .from("events")
+    .select("starts_at")
+    .eq("id", eventId)
+    .maybeSingle();
+  if (!event?.starts_at) return;
+
+  // RLS: solo cambia si el evento es tuyo.
+  await supabase.from("events").update({ status: "published" }).eq("id", eventId);
+  refresh();
+}
+
+// Regresar a borrador: los invitados ven "Muy pronto" hasta que vuelvas a
+// publicar. No se borra nada (regalos, apartados y confirmaciones siguen).
+export async function unpublishEvent(eventId: string) {
+  if (!z.uuid().safeParse(eventId).success) return;
+
+  const { supabase } = await requireUser();
+  await supabase.from("events").update({ status: "draft" }).eq("id", eventId);
+  refresh();
+}
+
 // Genera un código de acceso nuevo. El anterior deja de servir al instante.
 // Todo lo hace la función regenerate_access_code() de la base de datos
 // (migración 0003): crea el código, sube la versión y revisa que seas el dueño.
