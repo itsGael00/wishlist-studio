@@ -1,0 +1,21 @@
+name: Etiqueta backlog
+
+# Cada issue nuevo recibe la etiqueta "backlog" automáticamente.
+# Así sabes qué issues todavía no se han empezado.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  etiquetar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Agregar la etiqueta backlog
+        run: gh api "repos/$REPO/issues/$NUMERO/labels" -f "labels[]=backlog"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMERO: ${{ github.event.issue.number }}
