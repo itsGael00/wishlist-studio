@@ -138,8 +138,8 @@ function a24({ hora, minutos, ampm }: { hora: string; minutos: string; ampm: str
 }
 
 const botonBase = "rounded-lg py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-30";
-const botonNormal = `${botonBase} hover:bg-pink-50 dark:hover:bg-pink-950`;
-const botonElegido = `${botonBase} bg-pink-600 font-medium text-white`;
+const botonNormal = `${botonBase} hover:bg-gray-100 dark:hover:bg-gray-800`;
+const botonElegido = `${botonBase} bg-gray-900 font-medium text-white dark:bg-white dark:text-gray-900`;
 
 export function FechaHora({
   defaultValue,
@@ -338,7 +338,7 @@ export function FechaHora({
                 {/* La franja del centro marca lo elegido */}
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-0 rounded-lg bg-pink-50 dark:bg-pink-950"
+                  className="pointer-events-none absolute inset-x-0 rounded-lg bg-gray-100 dark:bg-gray-800"
                   style={{ top: 2 * ALTO, height: ALTO }}
                 />
                 <Rueda
@@ -363,7 +363,7 @@ export function FechaHora({
               <button
                 type="button"
                 onClick={listoHora}
-                className="rounded-lg bg-pink-600 py-2 font-medium text-white hover:bg-pink-700"
+                className="rounded-lg bg-gray-900 py-2 font-medium text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
               >
                 Listo
               </button>

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { CerrarTeclado } from "@/components/cerrar-teclado";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Letra principal de la app (panel del anfitrión y formularios).
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
+// Letra de ancho fijo para los códigos de acceso y de confirmación.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -22,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <CerrarTeclado />

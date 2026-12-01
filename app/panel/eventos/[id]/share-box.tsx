@@ -5,7 +5,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { buttonClass } from "@/components/ui";
 
 const smallButton =
-  "rounded border border-gray-300 px-3 py-1 text-sm hover:border-pink-500 dark:border-gray-700";
+  "rounded border border-gray-300 px-3 py-1 text-sm hover:border-gray-900 dark:hover:border-gray-100 dark:border-gray-700";
 
 // Caja para compartir: link permanente + código vigente, con botones de copiar.
 export function ShareBox({
@@ -39,7 +39,7 @@ export function ShareBox({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-pink-200 bg-pink-50/50 p-4 dark:border-pink-900 dark:bg-pink-950/20">
+    <section className="flex flex-col gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900/40">
       <h2 className="text-lg font-semibold">Compartir con tus invitados</h2>
 
       <div className="flex flex-col gap-1">
@@ -83,7 +83,7 @@ export function ShareBox({
         <p className="text-sm text-red-600">No se pudo copiar. Selecciona el texto y cópialo a mano.</p>
       )}
 
-      <form action={regenerate} className="border-t border-pink-200 pt-3 dark:border-pink-900">
+      <form action={regenerate} className="border-t border-gray-200 pt-3 dark:border-gray-800">
         <ConfirmButton
           question={
             "¿Generar un código nuevo?\n\n" +

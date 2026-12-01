@@ -23,7 +23,7 @@ export default function GiftsPage({ params }: PageProps<"/panel/eventos/[id]/reg
 }
 
 const smallButton =
-  "rounded border border-gray-300 px-2 py-1 text-sm hover:border-pink-500 disabled:opacity-40 dark:border-gray-700";
+  "rounded border border-gray-300 px-2 py-1 text-sm hover:border-gray-900 dark:hover:border-gray-100 disabled:opacity-40 dark:border-gray-700";
 
 async function Gifts({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

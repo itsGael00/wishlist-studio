@@ -1,26 +1,31 @@
 @import "tailwindcss";
 
+/*
+  Colores y letras base de la app.
+  - El panel del anfitrión usa este estilo neutro (grises, botones negros, letra Inter).
+  - La vista del invitado tendrá los colores y letras del estilo de su evento (PR 3 del diseño).
+*/
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #111827; /* gray-900 */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  /* Antes aquí había Arial en el body y tapaba esta letra. Ahora todo usa Inter. */
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #030712; /* gray-950 */
+    --foreground: #f3f4f6; /* gray-100 */
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
