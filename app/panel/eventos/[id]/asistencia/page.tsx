@@ -109,7 +109,7 @@ async function Attendance({ params }: { params: Promise<{ id: string }> }) {
                       "Si no quieres que vuelva a entrar, genera también un código nuevo en la pestaña Evento."
                     }
                     confirmLabel="Sí, eliminar"
-                    className="rounded border border-gray-300 px-2 py-1 text-sm text-red-700 hover:border-pink-500 dark:border-gray-700 dark:text-red-400"
+                    className="rounded border border-gray-300 px-2 py-1 text-sm text-red-700 hover:border-gray-900 dark:hover:border-gray-100 dark:border-gray-700 dark:text-red-400"
                   >
                     Eliminar invitado
                   </ConfirmButton>

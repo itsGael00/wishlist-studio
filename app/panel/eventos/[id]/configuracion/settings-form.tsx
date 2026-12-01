@@ -37,7 +37,7 @@ function Toggle({
         name={name}
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-1 size-5 accent-pink-600"
+        className="mt-1 size-5 accent-gray-900"
       />
       <span className="flex flex-col">
         <span className="font-medium">{label}</span>

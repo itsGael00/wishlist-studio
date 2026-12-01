@@ -63,7 +63,7 @@ export function ConfirmButton({
               type="button"
               autoFocus
               onClick={() => dialogRef.current?.close()}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:border-pink-500 dark:border-gray-700"
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:border-gray-900 dark:hover:border-gray-100 dark:border-gray-700"
             >
               Cancelar
             </button>

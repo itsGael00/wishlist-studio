@@ -73,7 +73,7 @@ async function EventList() {
         <li key={event.id}>
           <Link
             href={`/panel/eventos/${event.id}`}
-            className="block rounded-lg border border-gray-200 p-4 hover:border-pink-500 dark:border-gray-800"
+            className="block rounded-lg border border-gray-200 p-4 hover:border-gray-900 dark:hover:border-gray-100 dark:border-gray-800"
           >
             <p className="font-semibold">{event.title}</p>
             <p className="text-sm text-gray-600 dark:text-gray-400">
