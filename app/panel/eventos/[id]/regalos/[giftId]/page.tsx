@@ -39,7 +39,7 @@ async function EditGift({ params }: { params: Promise<{ id: string; giftId: stri
       <Link href={`/panel/eventos/${id}/regalos`} className="text-sm underline">
         ← Volver a la lista
       </Link>
-      <h1 className="text-2xl font-bold">Editar regalo</h1>
+      <h2 className="text-xl font-semibold">Editar regalo</h2>
       <GiftForm
         action={updateGift.bind(null, id, gift.id)}
         submitLabel="Guardar cambios"

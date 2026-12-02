@@ -34,7 +34,7 @@ async function EventDesign({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">Diseño de tu invitación</h1>
+        <h2 className="text-xl font-semibold">Diseño de tu invitación</h2>
         <p className="text-sm text-gray-600 dark:text-gray-400">
           Así verán tus invitados la página del evento. Elige un estilo listo, o ajústalo a tu
           gusto en Personalización avanzada.

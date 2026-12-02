@@ -39,7 +39,7 @@ async function EventSettings({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Configuración</h1>
+      <h2 className="text-xl font-semibold">Configuración</h2>
       <SettingsForm action={updateSettings.bind(null, id)} defaults={settings} />
 
       <section className="flex flex-col gap-3 rounded-lg border border-red-300 p-4 dark:border-red-900">
