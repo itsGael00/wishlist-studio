@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { EventFormState } from "./actions";
 import { buttonClass, FormMessage, FieldError, fieldClass } from "@/components/ui";
 import { conservarDatos } from "@/lib/conservar-datos";
 import { Aviso } from "@/components/aviso";
 import { FechaHora } from "@/components/fecha-hora";
+import { SelectorDiseno } from "@/components/selector-diseno";
 
 type Defaults = {
   title?: string;
@@ -19,13 +20,19 @@ export function EventForm({
   action,
   defaults = {},
   submitLabel,
+  conDiseno = false,
 }: {
   action: (prev: EventFormState, formData: FormData) => Promise<EventFormState>;
   defaults?: Defaults;
   submitLabel: string;
+  // Solo al CREAR: elegir tipo de evento y estilo. (Al editar, eso vive en
+  // la pestaña "Diseño".)
+  conDiseno?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const e = state.fieldErrors ?? {}; // errores por campo
+  // El título se ve en la vista previa mientras lo escribes.
+  const [titulo, setTitulo] = useState(defaults.title ?? "");
 
   return (
     <form noValidate action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-4">
@@ -37,6 +44,7 @@ export function EventForm({
           maxLength={120}
           defaultValue={defaults.title}
           placeholder="Cumpleaños de…"
+          onChange={(ev) => setTitulo(ev.target.value)}
           className={fieldClass(e.title)}
           aria-invalid={!!e.title}
         />
@@ -66,6 +74,7 @@ export function EventForm({
         />
         <FieldError message={e.description} />
       </label>
+      {conDiseno && <SelectorDiseno titulo={titulo.trim() || "Tu evento"} />}
       <FormMessage error={state.error} />
       <Aviso state={state} />
       <button type="submit" disabled={pending} className={buttonClass}>

@@ -15,11 +15,15 @@ export function Invitacion({
   diseno,
   semilla,
   className = "",
+  fijo = true,
   children,
 }: {
   diseno: Diseno;
   semilla: string; // para que los emojis queden siempre en el mismo lugar
   className?: string;
+  // true: los emojis se quedan fijos en la pantalla al hacer scroll (página
+  // del invitado). false: se quedan dentro del cuadro (vista previa del panel).
+  fijo?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -28,7 +32,7 @@ export function Invitacion({
       style={variablesCss(diseno)}
       className={`relative isolate flex flex-1 flex-col bg-inv-fondo font-inv-texto text-inv-texto ${className}`}
     >
-      <EmojisDeFondo diseno={diseno} semilla={semilla} />
+      <EmojisDeFondo diseno={diseno} semilla={semilla} fijo={fijo} />
       {children}
     </div>
   );
@@ -59,7 +63,7 @@ export function variablesCss(d: Diseno): CSSProperties {
 // azar dentro de su celda, como en el boceto. El "azar" sale de la semilla
 // (el link del evento), así el servidor y el navegador dibujan lo mismo y
 // no brincan al recargar. Quedan fijos detrás mientras haces scroll.
-function EmojisDeFondo({ diseno, semilla }: { diseno: Diseno; semilla: string }) {
+function EmojisDeFondo({ diseno, semilla, fijo }: { diseno: Diseno; semilla: string; fijo: boolean }) {
   if (diseno.emojis.length === 0) return null;
   const cantidad = CANTIDADES.find((c) => c.id === diseno.cantidad) ?? CANTIDADES[1];
   const azar = numerosAlAzar(semilla);
@@ -88,7 +92,10 @@ function EmojisDeFondo({ diseno, semilla }: { diseno: Diseno; semilla: string })
   }
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden opacity-[0.38] select-none">
+    <div
+      aria-hidden
+      className={`pointer-events-none ${fijo ? "fixed" : "absolute"} inset-0 -z-10 overflow-hidden opacity-[0.38] select-none`}
+    >
       {lista}
     </div>
   );

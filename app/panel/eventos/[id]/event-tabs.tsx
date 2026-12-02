@@ -14,11 +14,12 @@ export function EventTabs() {
     { href: base, label: "Evento" },
     { href: `${base}/regalos`, label: "Regalos" },
     { href: `${base}/asistencia`, label: "Asistencia" },
+    { href: `${base}/diseno`, label: "Diseño" },
     { href: `${base}/configuracion`, label: "Configuración" },
   ];
 
   return (
-    <nav className="flex gap-2 border-b border-gray-200 dark:border-gray-800">
+    <nav className="flex gap-1 overflow-x-auto border-b border-gray-200 dark:border-gray-800">
       {tabs.map((tab) => {
         // "Regalos" sigue activa dentro de /regalos/<id-del-regalo>.
         const active =
@@ -28,7 +29,7 @@ export function EventTabs() {
             key={tab.href}
             href={tab.href}
             aria-current={active ? "page" : undefined}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
+            className={`-mb-px shrink-0 border-b-2 px-2.5 py-2 text-sm font-medium whitespace-nowrap ${
               active
                 ? "border-gray-900 text-gray-900 dark:border-gray-100 dark:text-gray-100"
                 : "border-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"

@@ -12,7 +12,7 @@ export default function NewEventPage() {
         ← Mis eventos
       </Link>
       <h1 className="text-2xl font-bold">Nuevo evento</h1>
-      <EventForm action={createEvent} submitLabel="Crear evento" />
+      <EventForm action={createEvent} submitLabel="Crear evento" conDiseno />
     </main>
   );
 }
