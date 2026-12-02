@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { localInputToIso } from "@/lib/fechas";
+import { estiloSchema, tipoEventoSchema } from "@/lib/temas";
 import { conErrores, REVISA_CAMPOS, type FieldErrors } from "@/lib/validacion";
 
 export type EventFormState = { error?: string; message?: string; fieldErrors?: FieldErrors };
@@ -55,12 +56,20 @@ function readForm(formData: FormData) {
   });
 }
 
+// Tipo de evento y estilo (nuevo diseño). Solo listas cerradas (lib/temas.ts).
+const disenoSchema = z.object({ event_type: tipoEventoSchema, theme: estiloSchema });
+
 export async function createEvent(
   _prev: EventFormState,
   formData: FormData,
 ): Promise<EventFormState> {
   const parsed = readForm(formData);
   if (!parsed.success) return conErrores(parsed.error);
+  const diseno = disenoSchema.safeParse({
+    event_type: formData.get("event_type") ?? "otro",
+    theme: formData.get("theme") ?? "minimalista",
+  });
+  if (!diseno.success) return conErrores(diseno.error);
   // Un evento nuevo no puede ser en el pasado. (Al editar sí se permite,
   // por si quieres corregir algo de un evento que ya pasó.)
   if (new Date(parsed.data.starts_at) < new Date()) {
@@ -71,7 +80,7 @@ export async function createEvent(
   // owner_id lo pone la base de datos (default auth.uid()) y RLS lo verifica.
   const { data, error } = await supabase
     .from("events")
-    .insert(parsed.data)
+    .insert({ ...parsed.data, ...diseno.data })
     .select("id")
     .single();
 
@@ -104,6 +113,34 @@ export async function updateEvent(
   if (!data || data.length === 0) return { error: "No encontramos ese evento." };
 
   return { message: "Cambios guardados ✅" };
+}
+
+// Pestaña "Diseño": cambiar el tipo de evento y el estilo.
+// Si cambias de estilo, los ajustes de Personalización avanzada se borran
+// (empiezas limpio con el estilo nuevo, como en el boceto).
+export async function updateDesign(
+  eventId: string,
+  _prev: EventFormState,
+  formData: FormData,
+): Promise<EventFormState> {
+  if (!z.uuid().safeParse(eventId).success) return { error: "Evento no válido." };
+
+  const parsed = disenoSchema.safeParse({
+    event_type: formData.get("event_type"),
+    theme: formData.get("theme"),
+  });
+  if (!parsed.success) return conErrores(parsed.error);
+
+  const { supabase } = await requireUser();
+  const { data: actual } = await supabase.from("events").select("theme").eq("id", eventId).maybeSingle();
+  if (!actual) return { error: "No encontramos ese evento." };
+
+  const cambios =
+    actual.theme === parsed.data.theme ? parsed.data : { ...parsed.data, theme_overrides: {} };
+  const { error } = await supabase.from("events").update(cambios).eq("id", eventId);
+  if (error) return { error: "No se pudo guardar. Intenta de nuevo." };
+
+  return { message: "Diseño guardado ✅" };
 }
 
 // Publicar el evento (issue #27): desde aquí los invitados ya pueden entrar
