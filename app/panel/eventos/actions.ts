@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { localInputToIso } from "@/lib/fechas";
-import { estiloSchema, tipoEventoSchema } from "@/lib/temas";
+import { estiloSchema, tipoEventoSchema, validarAjustes } from "@/lib/temas";
 import { conErrores, REVISA_CAMPOS, type FieldErrors } from "@/lib/validacion";
 
 export type EventFormState = { error?: string; message?: string; fieldErrors?: FieldErrors };
@@ -115,9 +115,9 @@ export async function updateEvent(
   return { message: "Cambios guardados ✅" };
 }
 
-// Pestaña "Diseño": cambiar el tipo de evento y el estilo.
-// Si cambias de estilo, los ajustes de Personalización avanzada se borran
-// (empiezas limpio con el estilo nuevo, como en el boceto).
+// Pestaña "Diseño": tipo de evento, estilo y Personalización avanzada.
+// Los ajustes llegan como JSON en "theme_overrides" y validarAjustes
+// (lib/temas.ts) revisa que todo sea de las listas y que se lea bien.
 export async function updateDesign(
   eventId: string,
   _prev: EventFormState,
@@ -131,14 +131,26 @@ export async function updateDesign(
   });
   if (!parsed.success) return conErrores(parsed.error);
 
-  const { supabase } = await requireUser();
-  const { data: actual } = await supabase.from("events").select("theme").eq("id", eventId).maybeSingle();
-  if (!actual) return { error: "No encontramos ese evento." };
+  let crudo: unknown = {};
+  try {
+    crudo = JSON.parse(String(formData.get("theme_overrides") ?? "{}"));
+  } catch {
+    return { error: "No pudimos leer tu diseño. Recarga la página e intenta de nuevo." };
+  }
+  const ajustes = validarAjustes(parsed.data.theme, crudo);
+  if (!ajustes.success) {
+    return { error: ajustes.error.issues[0]?.message ?? "Revisa tu diseño." };
+  }
 
-  const cambios =
-    actual.theme === parsed.data.theme ? parsed.data : { ...parsed.data, theme_overrides: {} };
-  const { error } = await supabase.from("events").update(cambios).eq("id", eventId);
+  const { supabase } = await requireUser();
+  // RLS: solo cambia si el evento es tuyo.
+  const { data, error } = await supabase
+    .from("events")
+    .update({ ...parsed.data, theme_overrides: ajustes.data })
+    .eq("id", eventId)
+    .select("id");
   if (error) return { error: "No se pudo guardar. Intenta de nuevo." };
+  if (!data || data.length === 0) return { error: "No encontramos ese evento." };
 
   return { message: "Diseño guardado ✅" };
 }
