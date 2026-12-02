@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { buttonClass, FormMessage, FieldError, fieldClass } from "@/components/ui";
+import { FormMessage, FieldError, fieldClass } from "@/components/ui";
 import type { GuestRsvp } from "@/lib/invitado";
 import type { GuestFormState } from "./actions";
 import { conservarDatos } from "@/lib/conservar-datos";
+import { botonChicoInv, botonInv, suaveInv } from "./estilos";
 
 const OPTIONS: { value: GuestRsvp["status"]; label: string }[] = [
   { value: "yes", label: "Sí voy 🎉" },
@@ -58,13 +59,13 @@ export function RsvpForm({
           .
         </p>
         {current.note && (
-          <p className="text-sm break-words whitespace-pre-line text-gray-600 dark:text-gray-400">
+          <p className={`text-sm break-words whitespace-pre-line ${suaveInv}`}>
             “{current.note}”
           </p>
         )}
         <button
           type="button"
-          className="self-start rounded-lg border border-gray-300 px-3 py-2 text-sm hover:border-pink-500 dark:border-gray-700"
+          className={`${botonChicoInv} self-start`}
           onClick={() => setEditing(true)}
         >
           Cambiar mi respuesta
@@ -95,10 +96,10 @@ export function RsvpForm({
           {OPTIONS.map((option) => (
             <label
               key={option.value}
-              className={`cursor-pointer rounded-lg border px-2 py-3 text-center text-sm font-medium ${
+              className={`cursor-pointer rounded-inv-campo border px-2 py-3 text-center text-sm font-medium ${
                 status === option.value
-                  ? "border-pink-600 bg-pink-50 text-pink-800 dark:bg-pink-950/40 dark:text-pink-300"
-                  : "border-gray-300 dark:border-gray-700"
+                  ? "border-inv-boton bg-inv-boton text-inv-boton-letra"
+                  : "border-inv-texto/30 hover:border-inv-boton"
               }`}
             >
               <input
@@ -153,13 +154,13 @@ export function RsvpForm({
 
       <FormMessage error={state.error} />
       <div className="flex gap-2">
-        <button type="submit" disabled={pending} className={`${buttonClass} flex-1 py-3`}>
+        <button type="submit" disabled={pending} className={`${botonInv} flex-1 py-3`}>
           {pending ? "Guardando…" : current ? "Guardar cambios" : "Confirmar"}
         </button>
         {current && (
           <button
             type="button"
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700"
+            className={botonChicoInv}
             onClick={() => setEditing(false)}
           >
             Cancelar

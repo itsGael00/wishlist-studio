@@ -2,8 +2,9 @@
 
 import { useActionState } from "react";
 import type { GuestFormState } from "./actions";
-import { buttonClass, FormMessage, inputClass } from "@/components/ui";
+import { FormMessage, inputClass } from "@/components/ui";
 import { conservarDatos } from "@/lib/conservar-datos";
+import { botonInv } from "./estilos";
 
 // Pantalla para escribir el código de acceso.
 export function CodeForm({
@@ -30,7 +31,7 @@ export function CodeForm({
         />
       </label>
       <FormMessage error={state.error} message={state.message} />
-      <button type="submit" disabled={pending} className={`${buttonClass} py-3 text-lg`}>
+      <button type="submit" disabled={pending} className={`${botonInv} py-3 text-lg`}>
         {pending ? "Revisando…" : "Entrar"}
       </button>
     </form>

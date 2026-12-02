@@ -3,7 +3,8 @@
 /*
   Colores y letras base de la app.
   - El panel del anfitrión usa este estilo neutro (grises, botones negros, letra Inter).
-  - La vista del invitado tendrá los colores y letras del estilo de su evento (PR 3 del diseño).
+  - La vista del invitado usa los colores y letras del estilo de su evento
+    (ver components/invitacion.tsx y la sección "Invitación" de abajo).
 */
 :root {
   --background: #ffffff;
@@ -16,6 +17,34 @@
   /* Antes aquí había Arial en el body y tapaba esta letra. Ahora todo usa Inter. */
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
+
+  /* Invitación: estas clases leen las variables que pone <Invitacion>.
+     Ejemplos: bg-inv-fondo, text-inv-titulos, bg-inv-boton/15,
+     font-inv-titulo, rounded-inv-tarjeta. */
+  --color-inv-fondo: var(--inv-fondo);
+  --color-inv-titulos: var(--inv-titulos);
+  --color-inv-texto: var(--inv-texto);
+  --color-inv-boton: var(--inv-boton);
+  --color-inv-boton-letra: var(--inv-boton-letra);
+  --color-inv-tarjeta: var(--inv-tarjeta);
+  --font-inv-titulo: var(--inv-letra-titulo);
+  --font-inv-texto: var(--inv-letra-texto);
+  --radius-inv-tarjeta: var(--inv-radio-tarjeta);
+  --radius-inv-boton: var(--inv-radio-boton);
+  --radius-inv-campo: var(--inv-radio-campo);
+}
+
+/*
+  Modo oscuro (dark:) solo en el panel. La invitación ya trae sus propios
+  colores (el anfitrión pudo elegir un fondo oscuro), así que adentro de
+  [data-invitacion] las clases dark: no hacen nada.
+*/
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:not(:where([data-invitacion], [data-invitacion] *)) {
+      @slot;
+    }
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,4 +57,27 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* ---------------------------- Invitación ---------------------------- */
+
+/* Títulos con la letra y el grosor del estilo. */
+[data-invitacion] .font-inv-titulo {
+  font-weight: var(--inv-peso-titulo);
+}
+
+/* Campos de los formularios del invitado: borde del color del texto
+   (suave) y, al enfocarlos, del color de los botones. */
+[data-invitacion] :is(input, textarea, select) {
+  border-color: color-mix(in srgb, var(--inv-texto) 30%, transparent);
+  border-radius: var(--inv-radio-campo);
+  background-color: var(--inv-tarjeta);
+}
+[data-invitacion] :is(input, textarea, select):focus {
+  border-color: var(--inv-boton);
+  --tw-ring-color: color-mix(in srgb, var(--inv-boton) 30%, transparent);
+}
+/* Los campos con error siguen en rojo. */
+[data-invitacion] :is(input, textarea, select)[aria-invalid="true"] {
+  border-color: #dc2626;
 }
