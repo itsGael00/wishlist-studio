@@ -26,7 +26,7 @@ async function EventDesign({ params }: { params: Promise<{ id: string }> }) {
   // Si el evento es de otra persona, RLS hace que no regrese nada → 404.
   const { data: event } = await supabase
     .from("events")
-    .select("id, title, event_type, theme")
+    .select("id, title, event_type, theme, theme_overrides")
     .eq("id", id)
     .maybeSingle();
   if (!event) notFound();
@@ -36,7 +36,8 @@ async function EventDesign({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">Diseño de tu invitación</h1>
         <p className="text-sm text-gray-600 dark:text-gray-400">
-          Así verán tus invitados la página del evento. Elige un estilo listo.
+          Así verán tus invitados la página del evento. Elige un estilo listo, o ajústalo a tu
+          gusto en Personalización avanzada.
         </p>
       </div>
       <DesignForm
@@ -44,6 +45,7 @@ async function EventDesign({ params }: { params: Promise<{ id: string }> }) {
         title={event.title}
         eventType={event.event_type}
         theme={event.theme}
+        overrides={event.theme_overrides}
       />
     </>
   );
