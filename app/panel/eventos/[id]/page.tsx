@@ -29,7 +29,13 @@ async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
 
   const { supabase } = await requireUser();
   // Si el evento es de otra persona, RLS hace que no regrese nada → 404.
-  const [{ data: event }, { count: visibleGifts }] = await Promise.all([
+  const [
+    { data: event },
+    { count: visibleGifts },
+    { count: confirmados },
+    { count: apartados },
+    { count: sugerencias },
+  ] = await Promise.all([
     supabase
       .from("events")
       .select("id, title, description, location_text, starts_at, invite_token, access_code, status")
@@ -40,6 +46,18 @@ async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
       .select("id", { count: "exact", head: true })
       .eq("event_id", id)
       .eq("is_hidden", false),
+    // Resumen (boceto PanelEvento): solo contamos, no traemos los datos.
+    supabase
+      .from("rsvps")
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", id)
+      .eq("status", "yes"),
+    supabase.from("reservations").select("id", { count: "exact", head: true }).eq("event_id", id),
+    supabase
+      .from("gifts")
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", id)
+      .not("suggested_by_hash", "is", null),
   ]);
 
   if (!event) notFound();
@@ -49,7 +67,12 @@ async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{event.title}</h1>
+      {/* El título ya está en el encabezado del evento (layout.tsx). */}
+      <div className="grid grid-cols-3 gap-2">
+        <Resumen valor={confirmados ?? 0} texto="Confirmados" />
+        <Resumen valor={`${apartados ?? 0}/${visibleGifts ?? 0}`} texto="Regalos apartados" />
+        <Resumen valor={sugerencias ?? 0} texto="Sugerencias" />
+      </div>
       {/* Issue #27: el link y el código salen hasta que publicas. */}
       {published ? (
         <ShareBox
@@ -79,5 +102,14 @@ async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
         }}
       />
     </>
+  );
+}
+
+function Resumen({ valor, texto }: { valor: number | string; texto: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 rounded-xl border border-gray-200 p-3 dark:border-gray-800">
+      <p className="text-2xl font-bold">{valor}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-400">{texto}</p>
+    </div>
   );
 }

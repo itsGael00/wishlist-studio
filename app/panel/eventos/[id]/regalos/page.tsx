@@ -59,7 +59,7 @@ async function Gifts({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <section className="flex flex-col gap-3">
-        <h1 className="text-2xl font-bold">Regalos de {event.title}</h1>
+        <h2 className="text-xl font-semibold">Regalos</h2>
         {!gifts || gifts.length === 0 ? (
           <p className="text-gray-600 dark:text-gray-400">
             Aún no hay regalos. Agrega el primero abajo.

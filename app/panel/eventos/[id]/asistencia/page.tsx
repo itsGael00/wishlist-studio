@@ -59,7 +59,7 @@ async function Attendance({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Asistencia de {event.title}</h1>
+      <h2 className="text-xl font-semibold">Asistencia</h2>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat value={people} label="personas en total" help="(los que sí van + acompañantes)" />
