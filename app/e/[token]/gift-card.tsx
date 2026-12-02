@@ -2,14 +2,12 @@
 
 import { useActionState, useState } from "react";
 import { ConfirmButton } from "@/components/confirm-button";
-import { buttonClass, FormMessage, FieldError, fieldClass } from "@/components/ui";
+import { FormMessage, FieldError, fieldClass } from "@/components/ui";
 import { formatearPrecio } from "@/lib/precios";
 import type { GuestGift } from "@/lib/invitado";
 import type { GuestFormState } from "./actions";
 import { conservarDatos } from "@/lib/conservar-datos";
-
-const smallButton =
-  "rounded-lg border border-gray-300 px-3 py-2 text-sm hover:border-pink-500 dark:border-gray-700";
+import { botonChicoInv, botonInv, suaveInv, tarjetaInv } from "./estilos";
 
 // Un regalo en la vista del invitado. Es "client" porque el botón
 // "Lo aparto" abre un mini formulario para escribir el nombre.
@@ -30,33 +28,31 @@ export function GiftCard({
 
   return (
     <li
-      className={`flex flex-col gap-3 rounded-lg border p-4 ${
-        gift.mine
-          ? "border-pink-300 bg-pink-50/60 dark:border-pink-800 dark:bg-pink-950/20"
-          : "border-gray-200 dark:border-gray-800"
+      className={`${tarjetaInv} flex flex-col gap-3 border-2 ${
+        gift.mine ? "border-inv-boton" : "border-transparent"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={`font-semibold break-words ${gift.reserved && !gift.mine ? "text-gray-500" : ""}`}>
+          <p className={`text-lg font-semibold break-words ${gift.reserved && !gift.mine ? "line-through opacity-60" : ""}`}>
             {gift.name}
           </p>
           {gift.price_estimate !== null && (
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className={`text-sm ${suaveInv}`}>
               Aprox. {formatearPrecio(gift.price_estimate)}
             </p>
           )}
           {gift.suggested && (
-            <p className="text-xs text-gray-500">✨ Sugerido por un invitado</p>
+            <p className={`text-xs ${suaveInv}`}>✨ Sugerido por un invitado</p>
           )}
         </div>
         <span
           className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${
             gift.mine
-              ? "bg-pink-100 text-pink-800 dark:bg-pink-950 dark:text-pink-300"
+              ? "bg-inv-boton text-inv-boton-letra"
               : gift.reserved
-                ? "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
-                : "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
+                ? "border border-inv-texto/30"
+                : "bg-green-100 text-green-800"
           }`}
         >
           {gift.mine ? "Lo apartaste tú" : gift.reserved ? "Ya apartado" : "Disponible"}
@@ -67,7 +63,7 @@ export function GiftCard({
         <p className="text-sm break-words whitespace-pre-line">{gift.description}</p>
       )}
       {gift.store_url && (
-        <a href={gift.store_url} target="_blank" rel="noopener noreferrer" className="text-sm underline">
+        <a href={gift.store_url} target="_blank" rel="noopener noreferrer" className="self-start text-sm font-semibold text-inv-titulos underline">
           Ver en tienda
         </a>
       )}
@@ -79,7 +75,7 @@ export function GiftCard({
         <form action={cancel}>
           <ConfirmButton
             question={`¿Cancelar tu apartado de "${gift.name}"? Otra persona podrá apartarlo.`}
-            className={`${smallButton} text-red-700 dark:text-red-400`}
+            className={botonChicoInv}
           >
             Cancelar mi apartado
           </ConfirmButton>
@@ -87,7 +83,7 @@ export function GiftCard({
       )}
 
       {!gift.reserved && !open && (
-        <button type="button" className={buttonClass} onClick={() => setOpen(true)}>
+        <button type="button" className={botonInv} onClick={() => setOpen(true)}>
           Lo aparto 🎁
         </button>
       )}
@@ -108,14 +104,14 @@ export function GiftCard({
             />
             <FieldError message={e.name} />
           </label>
-          <p className="text-xs text-gray-600 dark:text-gray-400">
+          <p className={`text-xs ${suaveInv}`}>
             Los demás invitados no verán tu nombre, solo que ya está apartado.
           </p>
           <div className="flex gap-2">
-            <button type="submit" disabled={pending} className={`${buttonClass} flex-1`}>
+            <button type="submit" disabled={pending} className={`${botonInv} flex-1`}>
               {pending ? "Apartando…" : "Confirmar"}
             </button>
-            <button type="button" className={smallButton} onClick={() => setOpen(false)}>
+            <button type="button" className={botonChicoInv} onClick={() => setOpen(false)}>
               Cancelar
             </button>
           </div>

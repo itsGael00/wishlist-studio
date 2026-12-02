@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { buttonClass, FormMessage, FieldError, fieldClass } from "@/components/ui";
+import { FormMessage, FieldError, fieldClass } from "@/components/ui";
 import { formatearPrecio } from "@/lib/precios";
 import type { GuestFormState } from "./actions";
 import { conservarDatos } from "@/lib/conservar-datos";
+import { botonChicoInv, botonInv, suaveInv, tarjetaInv } from "./estilos";
 
 // "Sugerir un regalo" (RF-25). Empieza cerrado para no estorbar:
 // la mayoría de invitados solo elige de la lista.
@@ -50,12 +51,12 @@ export function SuggestForm({
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="rounded-lg border border-dashed border-pink-400 px-4 py-3 font-medium text-pink-700 hover:bg-pink-50 dark:text-pink-300 dark:hover:bg-pink-950/30"
+            className="rounded-inv-tarjeta border-2 border-dashed border-inv-titulos bg-inv-tarjeta px-4 py-4 font-semibold text-inv-titulos hover:bg-inv-titulos/10"
           >
             ¿Quieres regalar algo que no está en la lista? Sugiérelo ✨
           </button>
         ) : (
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className={`text-sm ${suaveInv}`}>
             Ya sugeriste 3 regalos, el máximo por persona.
           </p>
         )}
@@ -64,8 +65,8 @@ export function SuggestForm({
   }
 
   return (
-    <form noValidate action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-3 rounded-lg border border-pink-200 p-4 dark:border-pink-900">
-      <p className="text-sm text-gray-600 dark:text-gray-400">
+    <form noValidate action={formAction} onSubmit={conservarDatos(formAction)} className={`${tarjetaInv} flex flex-col gap-3`}>
+      <p className={`text-sm ${suaveInv}`}>
         {guia && (
           <>
             Como guía, el anfitrión sugiere regalos <strong>{guia}</strong>, pero puedes poner otro
@@ -124,13 +125,13 @@ export function SuggestForm({
       </label>
       <FormMessage error={state.error} />
       <div className="flex gap-2">
-        <button type="submit" disabled={pending} className={`${buttonClass} flex-1`}>
+        <button type="submit" disabled={pending} className={`${botonInv} flex-1`}>
           {pending ? "Guardando…" : "Sugerir y apartar"}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-lg border border-gray-300 px-3 py-2 text-sm hover:border-pink-500 dark:border-gray-700"
+          className={botonChicoInv}
         >
           Cancelar
         </button>

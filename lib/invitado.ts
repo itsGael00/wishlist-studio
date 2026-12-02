@@ -136,6 +136,15 @@ export function loadEventStatus(inviteToken: string) {
   });
 }
 
+// El estilo de la invitación (migración 0011). null si el link no existe.
+// Ojo: viene de la base de datos tal cual; disenoFinal() (lib/temas.ts)
+// lo vuelve a revisar antes de dibujarlo.
+export function loadEventTheme(inviteToken: string) {
+  return rpc<{ theme: unknown; theme_overrides: unknown } | null>("guest_event_theme", {
+    p_invite_token: inviteToken,
+  });
+}
+
 export function loadGuestPage(inviteToken: string, guestToken: string) {
   return rpc<GuestPage>("guest_page", {
     p_invite_token: inviteToken,
