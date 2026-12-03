@@ -39,6 +39,34 @@ const guestName = z
   .max(80, "Tu nombre puede tener máximo 80 caracteres.");
 
 // ---------------------------------------------------------------------
+// 0. Entrar sin código (el anfitrión apagó "Pedir código de acceso").
+//    La base de datos revisa que de verdad esté apagado (migración 0014).
+// ---------------------------------------------------------------------
+// (useActionState también le pasa el estado anterior y el formulario,
+// pero aquí no los necesitamos.)
+export async function enterWithoutCode(inviteToken: string): Promise<GuestFormState> {
+  if (!isInviteToken(inviteToken)) return { error: "Este link no es válido." };
+  try {
+    const guestToken = await ensureGuestToken();
+    const result = await enterWithCode(inviteToken, "", await clientIp(), guestToken);
+    if (result.status === "ok") {
+      refresh(); // vuelve a pintar la página, ahora ya con acceso
+      return {};
+    }
+    if (result.status === "too_fast") {
+      return { error: "Se abrieron demasiadas sesiones desde tu red. Espera un rato e intenta de nuevo." };
+    }
+    if (result.status === "wrong" || result.status === "blocked") {
+      // El anfitrión volvió a encender el código mientras tenías la página abierta.
+      return { error: "Este evento ahora pide código. Recarga la página." };
+    }
+    return { error: "Algo salió mal. Intenta de nuevo." };
+  } catch {
+    return { error: "Algo salió mal. Intenta de nuevo en un momento." };
+  }
+}
+
+// ---------------------------------------------------------------------
 // 1. Escribir el código de acceso
 // El inviteToken llega "amarrado" con .bind() desde la página.
 // ---------------------------------------------------------------------

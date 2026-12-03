@@ -4,10 +4,10 @@ import { useState } from "react";
 import { fontFamily } from "@/lib/letras-invitacion";
 import {
   CANTIDADES,
-  COLORES,
   coloresPermitidos,
   EMOJIS,
-  FONDOS,
+  FONDOS_POR_GRUPO,
+  grupoDeFondo,
   LETRAS_TEXTO,
   LETRAS_TITULO,
   MAX_EMOJIS,
@@ -18,26 +18,25 @@ import {
 // "Personalización avanzada" (boceto Personalizar.dc.html). Plegada por
 // defecto: la mayoría de anfitriones se queda con un estilo listo.
 //
-// Solo muestra opciones que se leen bien: los colores se FILTRAN según el
-// fondo (contraste WCAG y sin pares que chocan, ver lib/temas.ts).
+// Solo muestra opciones que se leen bien: los fondos van en dos grupos
+// (claros y oscuros) y los colores de abajo combinan con TODOS los fondos
+// del grupo elegido (contraste WCAG y sin pares que chocan, ver lib/temas.ts).
 export function Personalizacion({
   diseno,
   nombreEstilo,
-  aviso,
   onCambio,
   onFondo,
   onRestablecer,
 }: {
   diseno: Diseno; // lo que se ve ahora (estilo + ajustes)
   nombreEstilo: string;
-  aviso: string; // "Ajustamos el color de..." cuando cambia el fondo
   onCambio: (cambio: Ajustes) => void;
   onFondo: (fondo: string) => void;
   onRestablecer: () => void;
 }) {
   const [abierta, setAbierta] = useState(false);
   const permitidos = coloresPermitidos(diseno.fondo);
-  const ocultos = COLORES.length - permitidos.titulos.length;
+  const grupo = grupoDeFondo(diseno.fondo);
   const lleno = diseno.emojis.length >= MAX_EMOJIS;
 
   return (
@@ -56,37 +55,36 @@ export function Personalizacion({
 
       {abierta && (
         <div className="flex flex-col gap-7">
-          {aviso && (
-            <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-100">
-              {aviso}
-            </p>
-          )}
-
-          <Grupo titulo="Color de fondo">
-            <div className="grid grid-cols-5 gap-2">
-              {FONDOS.map((c) => (
-                <button
-                  key={c.hex}
-                  type="button"
-                  aria-label={c.nombre}
-                  title={c.nombre}
-                  aria-pressed={diseno.fondo === c.hex}
-                  onClick={() => onFondo(c.hex)}
-                  className={`h-12 rounded-lg border border-gray-300 ${marcado(diseno.fondo === c.hex)}`}
-                  style={{ background: c.hex }}
-                />
-              ))}
-            </div>
-          </Grupo>
-
           <Grupo
-            titulo="Color de los títulos"
+            titulo="Color de fondo"
             nota={
-              ocultos > 0
-                ? `Ocultamos ${ocultos} colores que no se leerían bien o chocarían con este fondo.`
-                : "Todos los colores se leen bien con este fondo."
+              grupo === "claros"
+                ? "Los colores de abajo combinan con todos los fondos claros."
+                : "Los colores de abajo combinan con todos los fondos oscuros."
             }
           >
+            {(["claros", "oscuros"] as const).map((g) => (
+              <div key={g} className="flex flex-col gap-1.5">
+                <span className="text-sm text-gray-600">{g === "claros" ? "Claros" : "Oscuros"}</span>
+                <div className="grid grid-cols-7 gap-2">
+                  {FONDOS_POR_GRUPO[g].map((c) => (
+                    <button
+                      key={c.hex}
+                      type="button"
+                      aria-label={c.nombre}
+                      title={c.nombre}
+                      aria-pressed={diseno.fondo === c.hex}
+                      onClick={() => onFondo(c.hex)}
+                      className={`h-11 rounded-lg border border-gray-300 ${marcado(diseno.fondo === c.hex)}`}
+                      style={{ background: c.hex }}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </Grupo>
+
+          <Grupo titulo="Color de los títulos">
             <Muestras
               colores={permitidos.titulos}
               elegido={diseno.titulos}

@@ -145,6 +145,11 @@ export function loadEventTheme(inviteToken: string) {
   });
 }
 
+// ¿Este link pide código de acceso? (migración 0014). Solo true/false.
+export function loadCodeRequired(inviteToken: string) {
+  return rpc<boolean | null>("guest_code_required", { p_invite_token: inviteToken });
+}
+
 export function loadGuestPage(inviteToken: string, guestToken: string) {
   return rpc<GuestPage>("guest_page", {
     p_invite_token: inviteToken,
@@ -156,6 +161,7 @@ export type EnterResult =
   | { status: "ok" | "not_found" | "blocked" | "too_fast" | "error" }
   | { status: "wrong"; remaining: number };
 
+// Si el evento no pide código, la base de datos ignora "code" (migración 0014).
 export function enterWithCode(inviteToken: string, code: string, ip: string, guestToken: string) {
   return rpc<EnterResult>("guest_enter", {
     p_invite_token: inviteToken,

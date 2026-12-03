@@ -35,6 +35,7 @@ async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
     { count: confirmados },
     { count: apartados },
     { count: sugerencias },
+    { data: settings },
   ] = await Promise.all([
     supabase
       .from("events")
@@ -58,6 +59,7 @@ async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
       .select("id", { count: "exact", head: true })
       .eq("event_id", id)
       .not("suggested_by_hash", "is", null),
+    supabase.from("event_settings").select("require_access_code").eq("event_id", id).maybeSingle(),
   ]);
 
   if (!event) notFound();
@@ -78,6 +80,7 @@ async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
         <ShareBox
           link={`${origin}/e/${event.invite_token}`}
           code={formatearCodigo(event.access_code)}
+          codeRequired={settings?.require_access_code ?? true}
           eventTitle={event.title}
           regenerate={regenerateAccessCode.bind(null, event.id)}
           unpublish={unpublishEvent.bind(null, event.id)}
