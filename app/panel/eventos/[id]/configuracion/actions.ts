@@ -19,6 +19,7 @@ const optionalNumber = z
 
 const settingsSchema = z
   .object({
+    require_access_code: checkbox,
     show_reserver_names: checkbox,
     show_prices: checkbox,
     allow_companions: checkbox,
@@ -71,6 +72,7 @@ export async function updateSettings(
   if (!z.uuid().safeParse(eventId).success) return { error: "Evento no válido." };
 
   const parsed = settingsSchema.safeParse({
+    require_access_code: formData.get("require_access_code"),
     show_reserver_names: formData.get("show_reserver_names"),
     show_prices: formData.get("show_prices"),
     allow_companions: formData.get("allow_companions"),

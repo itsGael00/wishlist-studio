@@ -20,16 +20,13 @@ export const ESTILOS_IDS = ["romantico", "infantil", "minimalista", "casual"] as
 export type EstiloId = (typeof ESTILOS_IDS)[number];
 
 // Tipos de evento: cada uno SUGIERE un estilo (el anfitrión puede cambiarlo).
+// Uno por estilo (los que más se usan): antes había 9 y varios se veían
+// igual. Para un baby shower: Fiesta infantil (estilo Infantil).
 export const TIPOS_EVENTO = [
   { id: "cumpleanos", nombre: "Cumpleaños", estilo: "casual" },
-  { id: "infantil", nombre: "Fiesta infantil", estilo: "infantil" },
   { id: "boda", nombre: "Boda", estilo: "romantico" },
-  { id: "aniversario", nombre: "Aniversario", estilo: "romantico" },
-  { id: "baby_shower", nombre: "Baby shower", estilo: "infantil" },
+  { id: "infantil", nombre: "Fiesta infantil", estilo: "infantil" },
   { id: "graduacion", nombre: "Graduación", estilo: "minimalista" },
-  { id: "reunion", nombre: "Reunión casual", estilo: "casual" },
-  { id: "cena", nombre: "Cena", estilo: "minimalista" },
-  { id: "otro", nombre: "Otro", estilo: "minimalista" },
 ] as const satisfies readonly { id: string; nombre: string; estilo: EstiloId }[];
 export type TipoEventoId = (typeof TIPOS_EVENTO)[number]["id"];
 export const TIPOS_EVENTO_IDS = TIPOS_EVENTO.map((t) => t.id) as [TipoEventoId, ...TipoEventoId[]];
@@ -244,9 +241,13 @@ function hsl(hex: string) {
   return { h, s, l };
 }
 
-const esRojo = (x: ReturnType<typeof hsl>) => x.s >= 0.2 && (x.h >= 320 || x.h <= 25);
-const esVerde = (x: ReturnType<typeof hsl>) => x.s >= 0.12 && x.h >= 75 && x.h <= 170;
-const esIntenso = (x: ReturnType<typeof hsl>) => x.s >= 0.35 && x.l >= 0.2 && x.l <= 0.8;
+// Los fondos pastel (muy claros) no "chocan" con nada: un título verde se
+// ve bien sobre rosa palo. Por eso rojo y verde solo cuentan si el color
+// no es pastel (l <= 0.8), y "intenso" pide un color ni muy oscuro ni
+// muy claro (el azul noche, casi negro, ya no cuenta como intenso).
+const esRojo = (x: ReturnType<typeof hsl>) => x.s >= 0.2 && x.l <= 0.8 && (x.h >= 320 || x.h <= 25);
+const esVerde = (x: ReturnType<typeof hsl>) => x.s >= 0.12 && x.l <= 0.8 && x.h >= 75 && x.h <= 170;
+const esIntenso = (x: ReturnType<typeof hsl>) => x.s >= 0.35 && x.l >= 0.25 && x.l <= 0.8;
 
 export function chocan(a: string, b: string) {
   const x = hsl(a);
@@ -272,15 +273,69 @@ export function esFondoOscuro(fondo: string) {
   return luminancia(fondo) < 0.2;
 }
 
-// Colores que se pueden elegir sobre un fondo (para el panel de la PR 5).
+// Los fondos se dividen en dos grupos: claros y oscuros.
+// En cada grupo solo ofrecemos colores que se leen bien sobre TODOS los
+// fondos de ese grupo. Así, cambiar de un fondo claro a otro claro nunca
+// obliga a cambiar tus colores (y no sale ningún aviso).
+export function grupoDeFondo(fondo: string) {
+  return esFondoOscuro(fondo) ? "oscuros" : "claros";
+}
+
+export const FONDOS_POR_GRUPO = {
+  claros: FONDOS.filter((f) => !esFondoOscuro(f.hex)),
+  oscuros: FONDOS.filter((f) => esFondoOscuro(f.hex)),
+};
+
+function leeEnTodos(color: string, grupo: "claros" | "oscuros", minimo: number) {
+  return FONDOS_POR_GRUPO[grupo].every((f) => seLee(color, f.hex, minimo));
+}
+
+// Colores que se pueden elegir con este fondo (los de su grupo).
 export function coloresPermitidos(fondo: string) {
+  const grupo = grupoDeFondo(fondo);
+  const vivos = COLORES.filter((c) => leeEnTodos(c.hex, grupo, CONTRASTE_TITULOS));
   return {
-    titulos: COLORES.filter((c) => seLee(c.hex, fondo, CONTRASTE_TITULOS)),
-    botones: COLORES.filter((c) => seLee(c.hex, fondo, CONTRASTE_TITULOS)),
+    titulos: vivos,
+    botones: vivos,
     texto: COLORES.filter(
-      (c) => (COLORES_TEXTO as readonly string[]).includes(c.hex) && seLee(c.hex, fondo, CONTRASTE_TEXTO),
+      (c) => (COLORES_TEXTO as readonly string[]).includes(c.hex) && leeEnTodos(c.hex, grupo, CONTRASTE_TEXTO),
     ),
   };
+}
+
+// Pareja de cada color en el otro grupo: si pasas de un fondo claro a uno
+// oscuro (o al revés), tus colores cambian solos a su pareja, sin avisos.
+const PAREJAS: Record<string, string> = {
+  // de fondo claro → fondo oscuro
+  "#111111": "#FFFFFF",
+  "#3A2A30": "#F5F0E8",
+  "#4B5563": "#F5F0E8",
+  "#9C3B5C": "#F9A8D4",
+  "#B0336B": "#F9A8D4",
+  "#C8401E": "#FFC93C",
+  "#B91C1C": "#F9A8D4",
+  "#A2482A": "#FFC93C",
+  "#556B2F": "#7FE0C3",
+  "#1F5C4A": "#7FE0C3",
+  "#1D5FD1": "#7FE0C3",
+  "#2F4A7A": "#7FE0C3",
+  "#5B2A86": "#F9A8D4",
+  // de fondo oscuro → fondo claro
+  "#FFFFFF": "#111111",
+  "#F5F0E8": "#3A2A30",
+  "#F9A8D4": "#9C3B5C",
+  "#7FE0C3": "#1F5C4A",
+  "#FFC93C": "#A2482A",
+};
+
+// El color que le toca a "color" con el fondo nuevo: el mismo si se puede,
+// su pareja si no, y si tampoco, el primero permitido de la lista.
+export function colorParaFondo(color: string, fondo: string, permitidos: readonly { hex: string }[]) {
+  const ok = (c: string | undefined) => c !== undefined && permitidos.some((p) => p.hex === c);
+  if (ok(color)) return color;
+  const pareja = PAREJAS[color];
+  if (ok(pareja)) return pareja;
+  return permitidos[0]?.hex ?? color;
 }
 
 // ------------------------ Validación con zod --------------------------

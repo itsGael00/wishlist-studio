@@ -30,7 +30,7 @@ async function EventSettings({ params }: { params: Promise<{ id: string }> }) {
     supabase
       .from("event_settings")
       .select(
-        "show_reserver_names, show_prices, allow_companions, max_companions, allow_suggestions, suggestion_min_price, suggestion_max_price, welcome_message",
+        "require_access_code, show_reserver_names, show_prices, allow_companions, max_companions, allow_suggestions, suggestion_min_price, suggestion_max_price, welcome_message",
       )
       .eq("event_id", id)
       .maybeSingle(),

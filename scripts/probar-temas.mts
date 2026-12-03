@@ -20,6 +20,22 @@ const d = t.disenoFinal("romantico", { fondo: "#141414", letraTitulo: "Comic San
 ok(d.fondo === "#141414" && t.seLee(d.titulos, d.fondo, 3) && t.seLee(d.texto, d.fondo, 4.5) && t.seLee(d.botones, d.fondo, 3), "disenoFinal arregla colores");
 ok(d.letraTitulo === "Cormorant Garamond" && d.emojis.length === 0, "disenoFinal ignora basura");
 ok(t.disenoFinal("hackeado", null).fondo === "#FFFFFF", "estilo inválido → minimalista");
-ok(t.chocan("#B91C1C", "#DDEBDD"), "rojo con verde chocan");
+ok(t.chocan("#B91C1C", "#1F5C4A"), "rojo con verde chocan");
+ok(!t.chocan("#1F5C4A", "#FBE4EA"), "verde sobre rosa palo (pastel) no choca");
 ok(t.letraBoton("#FFC93C") === "#111111" && t.letraBoton("#9C3B5C") === "#FFFFFF", "letra del botón");
 for (const f of t.FONDOS) { const p = t.coloresPermitidos(f.hex); ok(p.titulos.length > 0 && p.texto.length > 0, `fondo ${f.nombre}: ${p.titulos.length} colores, ${p.texto.length} textos`); }
+// Ajustes de dic 2026: cambiar de fondo nunca da error.
+// Cualquier estilo + cualquier fondo + cualquier color ofrecido = se puede guardar.
+let fallos = 0;
+for (const id of t.ESTILOS_IDS) for (const f of t.FONDOS) {
+  const p = t.coloresPermitidos(f.hex);
+  const e = t.ESTILOS[id];
+  const base = { fondo: f.hex, titulos: t.colorParaFondo(e.titulos, f.hex, p.titulos), texto: t.colorParaFondo(e.texto, f.hex, p.texto), botones: t.colorParaFondo(e.botones, f.hex, p.botones) };
+  if (!t.validarAjustes(id, base).success) fallos++;
+  for (const c of p.titulos) for (const x of p.texto) if (!t.validarAjustes(id, { ...base, titulos: c.hex, botones: c.hex, texto: x.hex }).success) fallos++;
+}
+ok(fallos === 0, `cambiar de fondo nunca da error (${fallos} fallos)`);
+for (const g of ["claros", "oscuros"] as const) {
+  const listas = t.FONDOS_POR_GRUPO[g].map((f) => JSON.stringify(t.coloresPermitidos(f.hex)));
+  ok(new Set(listas).size === 1, `fondos ${g}: todos ofrecen los mismos colores`);
+}

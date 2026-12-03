@@ -5,14 +5,11 @@ import { Invitacion } from "@/components/invitacion";
 import { Personalizacion } from "@/components/personalizacion";
 import {
   ajustesSchema,
-  COLORES,
-  COLORES_TEXTO,
-  CONTRASTE_TEXTO,
-  CONTRASTE_TITULOS,
+  colorParaFondo,
+  coloresPermitidos,
   disenoFinal,
   ESTILOS,
   ESTILOS_IDS,
-  seLee,
   TIPOS_EVENTO,
   type Ajustes,
   type EstiloId,
@@ -26,7 +23,7 @@ import {
 // (con Personalización avanzada) theme_overrides en formato JSON.
 // (El servidor lo vuelve a revisar con zod: nunca confiamos en el navegador.)
 export function SelectorDiseno({
-  tipoInicial = "otro",
+  tipoInicial = "cumpleanos",
   estiloInicial,
   ajustesIniciales,
   conAvanzada = false,
@@ -39,7 +36,7 @@ export function SelectorDiseno({
   titulo: string; // el nombre que sale en la vista previa
 }) {
   const [tipo, setTipo] = useState(tipoInicial);
-  const tipoActual = TIPOS_EVENTO.find((t) => t.id === tipo) ?? TIPOS_EVENTO[TIPOS_EVENTO.length - 1];
+  const tipoActual = TIPOS_EVENTO.find((t) => t.id === tipo) ?? TIPOS_EVENTO[0];
   const [estilo, setEstilo] = useState<EstiloId>(
     (ESTILOS_IDS as readonly string[]).includes(estiloInicial ?? "")
       ? (estiloInicial as EstiloId)
@@ -47,7 +44,6 @@ export function SelectorDiseno({
   );
   // Los cambios de Personalización avanzada. Vacío = el estilo tal cual.
   const [ajustes, setAjustes] = useState<Ajustes>(() => ajustesSchema.safeParse(ajustesIniciales).data ?? {});
-  const [aviso, setAviso] = useState("");
   const sugerido = tipoActual.estilo;
   const diseno = disenoFinal(estilo, ajustes);
   const personalizado = Object.keys(ajustes).length > 0;
@@ -56,33 +52,24 @@ export function SelectorDiseno({
   function elegirEstilo(id: EstiloId) {
     setEstilo(id);
     setAjustes({});
-    setAviso("");
   }
 
   function cambiar(cambio: Ajustes) {
     setAjustes((a) => ({ ...a, ...cambio }));
-    setAviso("");
   }
 
-  // Al cambiar el fondo, si un color ya no se lee, lo cambiamos solo y avisamos.
+  // Al cambiar el fondo: entre fondos del mismo grupo (claros u oscuros)
+  // tus colores se quedan igual. Si pasas de claro a oscuro (o al revés),
+  // cada color cambia solo a su pareja. Nunca sale un aviso.
   function cambiarFondo(fondo: string) {
-    const primero = (lista: readonly string[], minimo: number) =>
-      lista.find((c) => seLee(c, fondo, minimo)) ?? lista[0];
-    const todos = COLORES.map((c) => c.hex);
-    const titulos = seLee(diseno.titulos, fondo, CONTRASTE_TITULOS) ? diseno.titulos : primero(todos, CONTRASTE_TITULOS);
-    const texto = seLee(diseno.texto, fondo, CONTRASTE_TEXTO) ? diseno.texto : primero(COLORES_TEXTO, CONTRASTE_TEXTO);
-    const botones = seLee(diseno.botones, fondo, CONTRASTE_TITULOS) ? diseno.botones : primero(todos, CONTRASTE_TITULOS);
-    const cambiados = [
-      titulos !== diseno.titulos && "títulos",
-      texto !== diseno.texto && "texto",
-      botones !== diseno.botones && "botones",
-    ].filter(Boolean);
-    setAjustes((a) => ({ ...a, fondo, titulos, texto, botones } as Ajustes));
-    setAviso(
-      cambiados.length
-        ? `Ajustamos el color de ${cambiados.join(", ")} para que se lea bien sobre el nuevo fondo.`
-        : "",
-    );
+    const p = coloresPermitidos(fondo);
+    setAjustes((a) => ({
+      ...a,
+      fondo,
+      titulos: colorParaFondo(diseno.titulos, fondo, p.titulos),
+      texto: colorParaFondo(diseno.texto, fondo, p.texto),
+      botones: colorParaFondo(diseno.botones, fondo, p.botones),
+    } as Ajustes));
   }
 
   const vistaPrevia = (
@@ -105,7 +92,7 @@ export function SelectorDiseno({
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">¿Qué vas a celebrar?</legend>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {TIPOS_EVENTO.map((t) => (
             <button
               key={t.id}
@@ -132,7 +119,7 @@ export function SelectorDiseno({
         <legend className="mb-1 text-sm font-medium">Diseño de la invitación</legend>
         <p className="mb-1 text-sm text-gray-600 dark:text-gray-400">
           Te sugerimos <strong>{ESTILOS[sugerido].nombre}</strong> para{" "}
-          {tipoActual.id === "otro" ? "tu evento" : tipoActual.nombre.toLowerCase()}. Puedes cambiarlo.
+          {tipoActual.nombre.toLowerCase()}. Puedes cambiarlo.
         </p>
         <div className="flex flex-col gap-2">
           {ESTILOS_IDS.map((id) => {
@@ -176,7 +163,6 @@ export function SelectorDiseno({
         <Personalizacion
           diseno={diseno}
           nombreEstilo={ESTILOS[estilo].nombre}
-          aviso={aviso}
           onCambio={cambiar}
           onFondo={cambiarFondo}
           onRestablecer={() => elegirEstilo(estilo)}

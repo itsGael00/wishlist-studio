@@ -11,12 +11,14 @@ const smallButton =
 export function ShareBox({
   link,
   code,
+  codeRequired,
   eventTitle,
   regenerate,
   unpublish,
 }: {
   link: string;
   code: string; // ya formateado: "K7P-2XZ"
+  codeRequired: boolean; // false = "Pedir código de acceso" apagado (Configuración)
   eventTitle: string;
   regenerate: () => Promise<void>;
   unpublish: () => Promise<void>;
@@ -25,8 +27,8 @@ export function ShareBox({
 
   const message =
     `¡Te invito a ${eventTitle}! 🎁\n` +
-    `Aquí puedes confirmar tu asistencia y ver la mesa de regalos:\n${link}\n` +
-    `Código de acceso: ${code}`;
+    `Aquí puedes confirmar tu asistencia y ver la mesa de regalos:\n${link}` +
+    (codeRequired ? `\nCódigo de acceso: ${code}` : "");
 
   async function copy(text: string, what: string) {
     try {
@@ -54,17 +56,23 @@ export function ShareBox({
         </div>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <span className="text-sm font-medium">Código de acceso vigente</span>
-        <div className="flex flex-wrap items-center gap-2">
-          <code className="rounded bg-white px-3 py-1 font-mono text-2xl tracking-widest dark:bg-gray-900">
-            {code}
-          </code>
-          <button type="button" className={smallButton} onClick={() => copy(code, "code")}>
-            {copied === "code" ? "¡Copiado!" : "Copiar"}
-          </button>
+      {codeRequired ? (
+        <div className="flex flex-col gap-1">
+          <span className="text-sm font-medium">Código de acceso vigente</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <code className="rounded bg-white px-3 py-1 font-mono text-2xl tracking-widest dark:bg-gray-900">
+              {code}
+            </code>
+            <button type="button" className={smallButton} onClick={() => copy(code, "code")}>
+              {copied === "code" ? "¡Copiado!" : "Copiar"}
+            </button>
+          </div>
         </div>
-      </div>
+      ) : (
+        <p className="text-sm text-gray-600">
+          Tu evento no pide código: con el link basta para entrar. Puedes cambiarlo en Configuración.
+        </p>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <a
@@ -83,22 +91,24 @@ export function ShareBox({
         <p className="text-sm text-red-600">No se pudo copiar. Selecciona el texto y cópialo a mano.</p>
       )}
 
-      <form action={regenerate} className="border-t border-gray-200 pt-3 dark:border-gray-800">
-        <ConfirmButton
-          question={
-            "¿Generar un código nuevo?\n\n" +
-            "El código actual dejará de funcionar al instante. " +
-            "Los invitados que ya apartaron un regalo o confirmaron asistencia seguirán entrando sin escribirlo; " +
-            "los demás necesitarán el código nuevo. El link no cambia."
-          }
-          className={smallButton}
-        >
-          Generar código nuevo
-        </ConfirmButton>
-        <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
-          Úsalo si el código llegó a alguien que no debía tenerlo.
-        </p>
-      </form>
+      {codeRequired && (
+        <form action={regenerate} className="border-t border-gray-200 pt-3 dark:border-gray-800">
+          <ConfirmButton
+            question={
+              "¿Generar un código nuevo?\n\n" +
+              "El código actual dejará de funcionar al instante. " +
+              "Los invitados que ya apartaron un regalo o confirmaron asistencia seguirán entrando sin escribirlo; " +
+              "los demás necesitarán el código nuevo. El link no cambia."
+            }
+            className={smallButton}
+          >
+            Generar código nuevo
+          </ConfirmButton>
+          <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+            Úsalo si el código llegó a alguien que no debía tenerlo.
+          </p>
+        </form>
+      )}
 
       <form action={unpublish}>
         <ConfirmButton

@@ -66,7 +66,7 @@ export async function createEvent(
   const parsed = readForm(formData);
   if (!parsed.success) return conErrores(parsed.error);
   const diseno = disenoSchema.safeParse({
-    event_type: formData.get("event_type") ?? "otro",
+    event_type: formData.get("event_type") ?? "cumpleanos",
     theme: formData.get("theme") ?? "minimalista",
   });
   if (!diseno.success) return conErrores(diseno.error);

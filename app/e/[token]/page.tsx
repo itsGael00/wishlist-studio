@@ -5,6 +5,7 @@ import { Invitacion } from "@/components/invitacion";
 import { formatearFecha } from "@/lib/fechas";
 import {
   isInviteToken,
+  loadCodeRequired,
   loadEventStatus,
   loadEventTheme,
   loadGuestPage,
@@ -12,8 +13,8 @@ import {
   type GuestPage as GuestPageData,
 } from "@/lib/invitado";
 import { disenoFinal } from "@/lib/temas";
-import { cancel, reserve, submitAccessCode, submitRsvp, submitSuggestion } from "./actions";
-import { CodeForm } from "./code-form";
+import { cancel, enterWithoutCode, reserve, submitAccessCode, submitRsvp, submitSuggestion } from "./actions";
+import { CodeForm, EnterForm } from "./code-form";
 import { GiftCard } from "./gift-card";
 import { RsvpForm } from "./rsvp-form";
 import { suaveInv, tarjetaInv, tituloInv } from "./estilos";
@@ -71,7 +72,8 @@ async function Contenido({
     // Issue #27: si el anfitrión no ha publicado el evento, en vez de pedir
     // el código decimos "Muy pronto". (Solo lo preguntamos aquí, cuando no
     // hay acceso, para no hacer una consulta extra en cada visita normal.)
-    if ((await loadEventStatus(token)) === "draft") {
+    const [estado, pideCodigo] = await Promise.all([loadEventStatus(token), loadCodeRequired(token)]);
+    if (estado === "draft") {
       return (
         <section className={`${tarjetaInv} my-auto flex flex-col gap-3 py-10 text-center`}>
           <h1 className={`${tituloInv} text-4xl`}>Muy pronto</h1>
@@ -82,16 +84,24 @@ async function Contenido({
         </section>
       );
     }
+    // Migración 0014: si el anfitrión apagó el código, basta con un botón.
+    const sinCodigo = pideCodigo === false;
     return (
       <section className={`${tarjetaInv} my-auto flex flex-col gap-6 py-8 text-center`}>
         <div className="flex flex-col gap-2">
           <p className="text-xs font-bold tracking-[0.16em] text-inv-titulos uppercase">Estás invitado</p>
           <h1 className={`${tituloInv} text-4xl`}>Te invitaron a un evento</h1>
           <p className={suaveInv}>
-            Escribe el código de acceso que te mandaron junto con el link.
+            {sinCodigo
+              ? "Toca el botón para ver la invitación y la mesa de regalos."
+              : "Escribe el código de acceso que te mandaron junto con el link."}
           </p>
         </div>
-        <CodeForm action={submitAccessCode.bind(null, token)} />
+        {sinCodigo ? (
+          <EnterForm action={enterWithoutCode.bind(null, token)} />
+        ) : (
+          <CodeForm action={submitAccessCode.bind(null, token)} />
+        )}
       </section>
     );
   }

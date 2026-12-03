@@ -37,3 +37,23 @@ export function CodeForm({
     </form>
   );
 }
+
+// Cuando el evento no pide código (migración 0014): solo un botón.
+// Sigue siendo un formulario porque entrar guarda la cookie del invitado,
+// y eso solo se puede hacer desde una Server Action.
+export function EnterForm({
+  action,
+}: {
+  action: (prev: GuestFormState, formData: FormData) => Promise<GuestFormState>;
+}) {
+  const [state, formAction, pending] = useActionState(action, {});
+
+  return (
+    <form action={formAction} className="flex flex-col gap-4">
+      <FormMessage error={state.error} />
+      <button type="submit" disabled={pending} className={`${botonInv} py-3 text-lg`}>
+        {pending ? "Abriendo…" : "Ver invitación"}
+      </button>
+    </form>
+  );
+}
