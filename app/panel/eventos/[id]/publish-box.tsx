@@ -19,10 +19,10 @@ export function PublishBox({
   const ready = hasDate;
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-gray-300 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/50">
+    <section className="flex flex-col gap-4 rounded-lg border border-gray-300 bg-gray-50 p-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">📝 Tu evento es un borrador</h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <p className="text-sm text-gray-600">
           Termina de configurarlo con calma. Cuando lo publiques, aquí aparecerán el link y el
           código para compartir. Mientras tanto, si alguien abre el link solo verá “Muy pronto”.
         </p>
@@ -54,7 +54,7 @@ export function PublishBox({
           Publicar evento
         </button>
         {!ready && (
-          <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+          <p className="mt-2 text-xs text-gray-600">
             Elige la fecha y hora del evento para poder publicarlo.
           </p>
         )}

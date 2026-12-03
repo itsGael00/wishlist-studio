@@ -110,9 +110,9 @@ async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
 
 function Resumen({ valor, texto }: { valor: number | string; texto: string }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-xl border border-gray-200 p-3 dark:border-gray-800">
+    <div className="flex flex-col gap-0.5 rounded-xl border border-gray-200 p-3">
       <p className="text-2xl font-bold">{valor}</p>
-      <p className="text-xs text-gray-600 dark:text-gray-400">{texto}</p>
+      <p className="text-xs text-gray-600">{texto}</p>
     </div>
   );
 }

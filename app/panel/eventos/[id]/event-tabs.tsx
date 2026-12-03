@@ -18,8 +18,15 @@ export function EventTabs() {
     { href: `${base}/configuracion`, label: "Configuración" },
   ];
 
+  // Pestañas como botones (más altas, fáciles de tocar). En pantallas
+  // angostas se deslizan de lado, pero sin mostrar la barra de scroll:
+  // antes salía una barra vertical en la PC porque el borde de abajo
+  // (-mb-px) se salía 1 px de la caja.
   return (
-    <nav className="flex gap-1 overflow-x-auto border-b border-gray-200 dark:border-gray-800">
+    <nav
+      aria-label="Secciones del evento"
+      className="flex gap-1 overflow-x-auto overflow-y-hidden rounded-2xl border border-gray-200 bg-white p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {tabs.map((tab) => {
         // "Regalos" sigue activa dentro de /regalos/<id-del-regalo>.
         const active =
@@ -29,10 +36,8 @@ export function EventTabs() {
             key={tab.href}
             href={tab.href}
             aria-current={active ? "page" : undefined}
-            className={`-mb-px shrink-0 border-b-2 px-2.5 py-2 text-sm font-medium whitespace-nowrap ${
-              active
-                ? "border-gray-900 text-gray-900 dark:border-gray-100 dark:text-gray-100"
-                : "border-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+            className={`flex min-h-11 flex-1 shrink-0 items-center justify-center rounded-xl px-3.5 text-sm font-medium whitespace-nowrap sm:text-[15px] ${
+              active ? "bg-gray-900 font-semibold text-white" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
             }`}
           >
             {tab.label}

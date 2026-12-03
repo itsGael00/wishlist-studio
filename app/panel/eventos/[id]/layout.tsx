@@ -11,15 +11,30 @@ import { EventTabs } from "./event-tabs";
 export default function EventLayout({ children, params }: LayoutProps<"/panel/eventos/[id]">) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/panel" className="text-sm underline">
-        ← Mis eventos
+      <Link
+        href="/panel"
+        className="inline-flex items-center gap-1.5 self-start rounded-full border border-gray-200 bg-white py-1.5 pr-3.5 pl-2.5 text-sm font-semibold hover:border-gray-900"
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.4}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-4"
+        >
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+        Mis eventos
       </Link>
-      <Suspense fallback={<div className="h-40 rounded-2xl bg-gray-100 dark:bg-gray-900" />}>
+      <Suspense fallback={<div className="h-40 rounded-2xl bg-gray-100" />}>
         <Encabezado params={params} />
       </Suspense>
       {/* Las pestañas leen la URL, que solo se conoce al pedir la página:
           por eso van dentro de <Suspense> (regla de cacheComponents). */}
-      <Suspense fallback={<div className="h-10 border-b border-gray-200 dark:border-gray-800" />}>
+      <Suspense fallback={<div className="h-14 rounded-2xl border border-gray-200 bg-white" />}>
         <EventTabs />
       </Suspense>
       {children}

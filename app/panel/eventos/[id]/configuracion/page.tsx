@@ -42,15 +42,15 @@ async function EventSettings({ params }: { params: Promise<{ id: string }> }) {
       <h2 className="text-xl font-semibold">Configuración</h2>
       <SettingsForm action={updateSettings.bind(null, id)} defaults={settings} />
 
-      <section className="flex flex-col gap-3 rounded-lg border border-red-300 p-4 dark:border-red-900">
-        <h2 className="font-semibold text-red-700 dark:text-red-400">Zona de peligro</h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+      <section className="flex flex-col gap-3 rounded-lg border border-red-300 p-4">
+        <h2 className="font-semibold text-red-700">Zona de peligro</h2>
+        <p className="text-sm text-gray-600">
           Borrar el evento elimina también sus regalos, apartados y confirmaciones. No se puede deshacer.
         </p>
         <form action={deleteEvent.bind(null, id)}>
           <ConfirmButton
             question={`¿Borrar "${event.title}" para siempre? Se perderán regalos, apartados y confirmaciones.`}
-            className="rounded-lg border border-red-400 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
+            className="rounded-lg border border-red-400 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
           >
             Borrar evento
           </ConfirmButton>

@@ -7,8 +7,10 @@
     (ver components/invitacion.tsx y la sección "Invitación" de abajo).
 */
 :root {
-  --background: #ffffff;
-  --foreground: #111827; /* gray-900 */
+  /* Sin modo oscuro (dic 2026): siempre este fondo cálido y suave, que
+     cansa menos la vista que el blanco puro. Las tarjetas van en blanco. */
+  --background: #f7f4ef; /* marfil cálido */
+  --foreground: #26231f; /* casi negro, un poco cálido */
 }
 
 @theme inline {
@@ -32,26 +34,6 @@
   --radius-inv-tarjeta: var(--inv-radio-tarjeta);
   --radius-inv-boton: var(--inv-radio-boton);
   --radius-inv-campo: var(--inv-radio-campo);
-}
-
-/*
-  Modo oscuro (dark:) solo en el panel. La invitación ya trae sus propios
-  colores (el anfitrión pudo elegir un fondo oscuro), así que adentro de
-  [data-invitacion] las clases dark: no hacen nada.
-*/
-@custom-variant dark {
-  @media (prefers-color-scheme: dark) {
-    &:not(:where([data-invitacion], [data-invitacion] *)) {
-      @slot;
-    }
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #030712; /* gray-950 */
-    --foreground: #f3f4f6; /* gray-100 */
-  }
 }
 
 body {

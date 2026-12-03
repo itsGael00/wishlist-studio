@@ -62,7 +62,7 @@ async function EventList() {
 
   if (error) return <p className="text-red-600">No se pudieron cargar tus eventos.</p>;
   if (!events || events.length === 0) {
-    return <p className="text-gray-600 dark:text-gray-400">Aún no tienes eventos. ¡Crea el primero!</p>;
+    return <p className="text-gray-600">Aún no tienes eventos. ¡Crea el primero!</p>;
   }
 
   return (
@@ -76,7 +76,7 @@ async function EventList() {
           <li key={event.id}>
             <Link
               href={`/panel/eventos/${event.id}`}
-              className="flex overflow-hidden rounded-xl border border-gray-200 hover:border-gray-900 dark:border-gray-800 dark:hover:border-gray-100"
+              className="flex overflow-hidden rounded-xl border border-gray-200 hover:border-gray-900"
             >
               <div
                 aria-hidden
@@ -90,9 +90,7 @@ async function EventList() {
               <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <p
-                    // En modo oscuro el color del título podría no leerse sobre
-                    // el panel negro: ahí se usa el color normal (dark:text-inherit).
-                    className="text-(--titulo) text-xl leading-tight break-words dark:text-inherit"
+                    className="text-(--titulo) text-xl leading-tight break-words"
                     style={
                       {
                         fontFamily: fontFamily(d.letraTitulo, "serif"),
@@ -107,7 +105,7 @@ async function EventList() {
                     {estado.texto}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+                <p className="text-sm text-gray-600">
                   {event.starts_at ? formatearFecha(event.starts_at) : "Sin fecha"}
                 </p>
               </div>
