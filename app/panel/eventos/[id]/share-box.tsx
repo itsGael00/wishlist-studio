@@ -5,7 +5,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { buttonClass } from "@/components/ui";
 
 const smallButton =
-  "rounded border border-gray-300 px-3 py-1 text-sm hover:border-gray-900 dark:hover:border-gray-100 dark:border-gray-700";
+  "rounded border border-gray-300 px-3 py-1 text-sm hover:border-gray-900";
 
 // Caja para compartir: link permanente + código vigente, con botones de copiar.
 export function ShareBox({
@@ -41,13 +41,13 @@ export function ShareBox({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900/40">
+    <section className="flex flex-col gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
       <h2 className="text-lg font-semibold">Compartir con tus invitados</h2>
 
       <div className="flex flex-col gap-1">
         <span className="text-sm font-medium">Link del evento (nunca cambia)</span>
         <div className="flex flex-wrap items-center gap-2">
-          <code className="min-w-0 flex-1 break-all rounded bg-white px-2 py-1 text-sm dark:bg-gray-900">
+          <code className="min-w-0 flex-1 break-all rounded bg-white px-2 py-1 text-sm">
             {link}
           </code>
           <button type="button" className={smallButton} onClick={() => copy(link, "link")}>
@@ -60,7 +60,7 @@ export function ShareBox({
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">Código de acceso vigente</span>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded bg-white px-3 py-1 font-mono text-2xl tracking-widest dark:bg-gray-900">
+            <code className="rounded bg-white px-3 py-1 font-mono text-2xl tracking-widest">
               {code}
             </code>
             <button type="button" className={smallButton} onClick={() => copy(code, "code")}>
@@ -92,7 +92,7 @@ export function ShareBox({
       )}
 
       {codeRequired && (
-        <form action={regenerate} className="border-t border-gray-200 pt-3 dark:border-gray-800">
+        <form action={regenerate} className="border-t border-gray-200 pt-3">
           <ConfirmButton
             question={
               "¿Generar un código nuevo?\n\n" +
@@ -104,7 +104,7 @@ export function ShareBox({
           >
             Generar código nuevo
           </ConfirmButton>
-          <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+          <p className="mt-2 text-xs text-gray-600">
             Úsalo si el código llegó a alguien que no debía tenerlo.
           </p>
         </form>
@@ -119,7 +119,7 @@ export function ShareBox({
             "Cuando lo vuelvas a publicar, el link y el código siguen siendo los mismos."
           }
           confirmLabel="Sí, pausar"
-          className="text-xs text-gray-600 underline dark:text-gray-400"
+          className="text-xs text-gray-600 underline"
         >
           Regresar a borrador (pausar el evento)
         </ConfirmButton>

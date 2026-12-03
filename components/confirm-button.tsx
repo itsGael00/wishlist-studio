@@ -53,17 +53,17 @@ export function ConfirmButton({
         onClick={(e) => {
           if (e.target === dialogRef.current) dialogRef.current?.close();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-white p-0 text-gray-900 shadow-xl backdrop:bg-black/50 dark:bg-gray-900 dark:text-gray-100"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-white p-0 text-gray-900 shadow-xl backdrop:bg-black/50"
       >
         <div className="flex flex-col gap-4 p-5">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <p className="text-sm whitespace-pre-line text-gray-700 dark:text-gray-300">{question}</p>
+          <p className="text-sm whitespace-pre-line text-gray-700">{question}</p>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               autoFocus
               onClick={() => dialogRef.current?.close()}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:border-gray-900 dark:hover:border-gray-100 dark:border-gray-700"
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:border-gray-900"
             >
               Cancelar
             </button>

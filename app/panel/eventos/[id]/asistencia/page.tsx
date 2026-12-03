@@ -19,9 +19,9 @@ export default function AttendancePage({ params }: PageProps<"/panel/eventos/[id
 }
 
 const STATUS = {
-  yes: { label: "Sí va", className: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300" },
-  maybe: { label: "Tal vez", className: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" },
-  no: { label: "No va", className: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" },
+  yes: { label: "Sí va", className: "bg-green-100 text-green-800" },
+  maybe: { label: "Tal vez", className: "bg-amber-100 text-amber-800" },
+  no: { label: "No va", className: "bg-gray-100 text-gray-600" },
 } as const;
 
 async function Attendance({ params }: { params: Promise<{ id: string }> }) {
@@ -69,7 +69,7 @@ async function Attendance({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       {list.length === 0 ? (
-        <p className="text-gray-600 dark:text-gray-400">
+        <p className="text-gray-600">
           Nadie ha confirmado todavía. Comparte el link y el código desde la pestaña Evento.
         </p>
       ) : (
@@ -79,13 +79,13 @@ async function Attendance({ params }: { params: Promise<{ id: string }> }) {
             return (
               <li
                 key={r.id}
-                className="flex flex-col gap-2 rounded-lg border border-gray-200 p-4 dark:border-gray-800"
+                className="flex flex-col gap-2 rounded-lg border border-gray-200 p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-semibold break-words">{r.guest_name}</p>
                     {r.status !== "no" && r.companions > 0 && (
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                      <p className="text-sm text-gray-600">
                         + {r.companions} acompañante{r.companions === 1 ? "" : "s"}
                       </p>
                     )}
@@ -95,7 +95,7 @@ async function Attendance({ params }: { params: Promise<{ id: string }> }) {
                   </span>
                 </div>
                 {needsReview(r.companions) && (
-                  <p className="rounded bg-amber-50 p-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                  <p className="rounded bg-amber-50 p-2 text-sm text-amber-800">
                     ⚠️ Lleva más acompañantes de los que permites ahora ({max}). Revísalo con esa persona.
                   </p>
                 )}
@@ -109,7 +109,7 @@ async function Attendance({ params }: { params: Promise<{ id: string }> }) {
                       "Si no quieres que vuelva a entrar, genera también un código nuevo en la pestaña Evento."
                     }
                     confirmLabel="Sí, eliminar"
-                    className="rounded border border-gray-300 px-2 py-1 text-sm text-red-700 hover:border-gray-900 dark:hover:border-gray-100 dark:border-gray-700 dark:text-red-400"
+                    className="rounded border border-gray-300 px-2 py-1 text-sm text-red-700 hover:border-gray-900"
                   >
                     Eliminar invitado
                   </ConfirmButton>
@@ -125,7 +125,7 @@ async function Attendance({ params }: { params: Promise<{ id: string }> }) {
 
 function Stat({ value, label, help }: { value: number; label: string; help?: string }) {
   return (
-    <div className="flex flex-col rounded-lg border border-gray-200 p-3 dark:border-gray-800">
+    <div className="flex flex-col rounded-lg border border-gray-200 p-3">
       <span className="text-2xl font-bold">{value}</span>
       <span className="text-sm">{label}</span>
       {help && <span className="text-xs text-gray-500">{help}</span>}

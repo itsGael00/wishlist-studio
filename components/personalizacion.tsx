@@ -45,7 +45,7 @@ export function Personalizacion({
         type="button"
         aria-expanded={abierta}
         onClick={() => setAbierta(!abierta)}
-        className="flex min-h-14 items-center justify-between rounded-xl border border-gray-300 px-4 font-bold hover:border-gray-900 dark:border-gray-700 dark:hover:border-gray-100"
+        className="flex min-h-14 items-center justify-between rounded-xl border border-gray-300 px-4 font-bold hover:border-gray-900"
       >
         <span>Personalización avanzada</span>
         <span aria-hidden className={`transition-transform ${abierta ? "rotate-180" : ""}`}>
@@ -164,7 +164,7 @@ export function Personalizacion({
           </Grupo>
 
           <Grupo titulo="Emojis de fondo">
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-sm text-gray-600">
               Elige hasta {MAX_EMOJIS}. Se reparten por toda la página.{" "}
               <strong>
                 {diseno.emojis.length} de {MAX_EMOJIS}
@@ -229,7 +229,7 @@ function Grupo({ titulo, nota, children }: { titulo: string; nota?: string; chil
     <fieldset className="flex flex-col gap-2.5">
       <legend className="mb-2.5 font-bold">{titulo}</legend>
       {children}
-      {nota && <p className="text-xs text-gray-600 dark:text-gray-400">{nota}</p>}
+      {nota && <p className="text-xs text-gray-600">{nota}</p>}
     </fieldset>
   );
 }
@@ -265,9 +265,9 @@ function Muestras({
 
 // Anillo negro alrededor de lo elegido (como en el boceto).
 const marcado = (si: boolean) =>
-  si ? "ring-2 ring-gray-900 ring-offset-2 dark:ring-white dark:ring-offset-gray-950" : "";
+  si ? "ring-2 ring-gray-900 ring-offset-2" : "";
 
 const opcion = (si: boolean) =>
   si
-    ? "border-2 border-gray-900 dark:border-white"
-    : "border-gray-300 hover:border-gray-900 dark:border-gray-700 dark:hover:border-gray-100";
+    ? "border-2 border-gray-900"
+    : "border-gray-300 hover:border-gray-900";

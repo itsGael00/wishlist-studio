@@ -38,7 +38,7 @@ function Toggle({
     <label className="flex cursor-pointer items-start justify-between gap-4">
       <span className="flex flex-col">
         <span className="font-medium">{label}</span>
-        <span className="text-sm text-gray-600 dark:text-gray-400">{help}</span>
+        <span className="text-sm text-gray-600">{help}</span>
       </span>
       <input
         type="checkbox"
@@ -72,7 +72,7 @@ export function SettingsForm({
     <form noValidate action={formAction} onSubmit={conservarDatos(formAction)} className="flex flex-col gap-6">
       <label className="flex flex-col gap-1">
         <span className="font-medium">Mensaje de bienvenida</span>
-        <span className="text-sm text-gray-600 dark:text-gray-400">
+        <span className="text-sm text-gray-600">
           Lo verán tus invitados al entrar. Opcional.
         </span>
         <textarea
@@ -87,7 +87,7 @@ export function SettingsForm({
         <FieldError message={e.welcome_message} />
       </label>
 
-      <hr className="border-gray-200 dark:border-gray-800" />
+      <hr className="border-gray-200" />
 
       <Toggle
         name="require_access_code"
@@ -153,7 +153,7 @@ export function SettingsForm({
         />
         {suggestions && (
           <div className="grid grid-cols-2 gap-3 border-l-2 border-gray-200 pl-4">
-            <p className="col-span-2 text-sm text-gray-600 dark:text-gray-400">
+            <p className="col-span-2 text-sm text-gray-600">
               Pon 0 (o déjalo vacío) para no poner límite de ese lado.
             </p>
             <label className="flex flex-col gap-1">

@@ -105,8 +105,8 @@ export function SelectorDiseno({
               }}
               className={`min-h-11 rounded-lg border px-1.5 py-2 text-sm font-semibold ${
                 t.id === tipoActual.id
-                  ? "border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900"
-                  : "border-gray-300 hover:border-gray-900 dark:border-gray-700 dark:hover:border-gray-100"
+                  ? "border-gray-900 bg-gray-900 text-white"
+                  : "border-gray-300 hover:border-gray-900"
               }`}
             >
               {t.nombre}
@@ -117,7 +117,7 @@ export function SelectorDiseno({
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">Diseño de la invitación</legend>
-        <p className="mb-1 text-sm text-gray-600 dark:text-gray-400">
+        <p className="mb-1 text-sm text-gray-600">
           Te sugerimos <strong>{ESTILOS[sugerido].nombre}</strong> para{" "}
           {tipoActual.nombre.toLowerCase()}. Puedes cambiarlo.
         </p>
@@ -132,8 +132,8 @@ export function SelectorDiseno({
                 onClick={() => elegirEstilo(id)}
                 className={`flex min-h-13 items-center gap-3 rounded-xl px-3.5 py-2 text-left text-sm font-semibold ${
                   id === estilo
-                    ? `border-2 border-gray-900 dark:border-white ${personalizado ? "border-dashed" : ""}`
-                    : "border border-gray-300 hover:border-gray-900 dark:border-gray-700 dark:hover:border-gray-100"
+                    ? `border-2 border-gray-900 ${personalizado ? "border-dashed" : ""}`
+                    : "border border-gray-300 hover:border-gray-900"
                 }`}
               >
                 <span
@@ -143,17 +143,17 @@ export function SelectorDiseno({
                 />
                 <span className="flex-1">
                   {e.nombre}
-                  <span className="block text-xs font-normal text-gray-600 dark:text-gray-400">{e.pista}</span>
+                  <span className="block text-xs font-normal text-gray-600">{e.pista}</span>
                 </span>
                 {id === sugerido && (
-                  <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">Sugerido</span>
+                  <span className="text-xs font-semibold text-gray-600">Sugerido</span>
                 )}
               </button>
             );
           })}
         </div>
         {personalizado && (
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-gray-600">
             Basado en <strong>{ESTILOS[estilo].nombre}</strong>, con tus cambios.
           </p>
         )}
@@ -181,7 +181,7 @@ export function VistaPrevia({ diseno, titulo }: { diseno: ReturnType<typeof dise
       diseno={diseno}
       semilla="vista-previa"
       fijo={false}
-      className="gap-3 overflow-hidden rounded-2xl border border-gray-200 p-4 dark:border-gray-800"
+      className="gap-3 overflow-hidden rounded-2xl border border-gray-200 p-4"
     >
       <div className="flex flex-col gap-1.5 rounded-inv-tarjeta bg-inv-tarjeta p-5">
         <p className="text-[10px] font-bold tracking-[0.16em] text-inv-titulos uppercase">Estás invitado</p>

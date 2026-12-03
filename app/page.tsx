@@ -17,11 +17,11 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-14 px-5 py-12 sm:py-20">
       <section className="flex flex-col items-center gap-5 text-center">
-        <p className="text-sm font-semibold tracking-wide text-gray-600 dark:text-gray-400">WishListStudio 🎁</p>
+        <p className="text-sm font-semibold tracking-wide text-gray-600">WishListStudio 🎁</p>
         <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
           La mesa de regalos de tu evento, en un link
         </h1>
-        <p className="max-w-xl text-lg text-balance text-gray-600 dark:text-gray-400">
+        <p className="max-w-xl text-lg text-balance text-gray-600">
           Cumpleaños, bodas, baby showers… Tus invitados ven tu lista, apartan un regalo y confirman
           su asistencia desde el celular.
         </p>
@@ -31,7 +31,7 @@ export default function Home() {
           </Link>
           <Link
             href="/login"
-            className="flex-1 rounded-lg border border-gray-300 px-4 py-3 text-center font-medium hover:border-gray-900 dark:border-gray-700 dark:hover:border-gray-100"
+            className="flex-1 rounded-lg border border-gray-300 px-4 py-3 text-center font-medium hover:border-gray-900"
           >
             Ya tengo cuenta
           </Link>
@@ -47,7 +47,7 @@ export default function Home() {
                 diseno={{ ...disenoFinal(id, {}), cantidad: "pocos" }}
                 semilla={id}
                 fijo={false}
-                className="min-h-36 justify-end gap-2 overflow-hidden rounded-2xl border border-gray-200 p-3 dark:border-gray-800"
+                className="min-h-36 justify-end gap-2 overflow-hidden rounded-2xl border border-gray-200 p-3"
               >
                 <div className="flex flex-col gap-2 rounded-inv-tarjeta bg-inv-tarjeta p-3">
                   <p className="font-inv-titulo text-xl leading-tight text-inv-titulos">{ESTILOS[id].nombre}</p>
@@ -59,7 +59,7 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        <p className="text-center text-sm text-gray-600 dark:text-gray-400">
+        <p className="text-center text-sm text-gray-600">
           Y si quieres, cambia colores, letras y emojis de fondo.
         </p>
       </section>
@@ -68,14 +68,14 @@ export default function Home() {
         <h2 className="text-center text-xl font-semibold">Cómo funciona</h2>
         <ol className="grid gap-3 sm:grid-cols-3">
           {PASOS.map((paso, i) => (
-            <li key={paso.titulo} className="flex flex-col gap-1.5 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+            <li key={paso.titulo} className="flex flex-col gap-1.5 rounded-xl border border-gray-200 p-4">
               <span aria-hidden className="text-2xl">
                 {paso.emoji}
               </span>
               <p className="font-semibold">
                 {i + 1}. {paso.titulo}
               </p>
-              <p className="text-sm text-gray-600 dark:text-gray-400">{paso.texto}</p>
+              <p className="text-sm text-gray-600">{paso.texto}</p>
             </li>
           ))}
         </ol>

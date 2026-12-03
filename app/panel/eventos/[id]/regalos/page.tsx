@@ -23,7 +23,7 @@ export default function GiftsPage({ params }: PageProps<"/panel/eventos/[id]/reg
 }
 
 const smallButton =
-  "rounded border border-gray-300 px-2 py-1 text-sm hover:border-gray-900 dark:hover:border-gray-100 disabled:opacity-40 dark:border-gray-700";
+  "rounded border border-gray-300 px-2 py-1 text-sm hover:border-gray-900 disabled:opacity-40";
 
 async function Gifts({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -61,7 +61,7 @@ async function Gifts({ params }: { params: Promise<{ id: string }> }) {
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">Regalos</h2>
         {!gifts || gifts.length === 0 ? (
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-gray-600">
             Aún no hay regalos. Agrega el primero abajo.
           </p>
         ) : (
@@ -74,8 +74,8 @@ async function Gifts({ params }: { params: Promise<{ id: string }> }) {
                   key={gift.id}
                   className={`flex flex-col gap-2 rounded-lg border p-4 ${
                     gift.is_hidden
-                      ? "border-dashed border-gray-300 opacity-70 dark:border-gray-700"
-                      : "border-gray-200 dark:border-gray-800"
+                      ? "border-dashed border-gray-300 opacity-70"
+                      : "border-gray-200"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -84,18 +84,18 @@ async function Gifts({ params }: { params: Promise<{ id: string }> }) {
                       {(gift.source === "guest_suggestion" || gift.is_hidden) && (
                         <p className="flex flex-wrap gap-2 text-xs">
                           {gift.source === "guest_suggestion" && (
-                            <span className="rounded bg-purple-100 px-1.5 py-0.5 text-purple-800 dark:bg-purple-950 dark:text-purple-300">
+                            <span className="rounded bg-purple-100 px-1.5 py-0.5 text-purple-800">
                               ✨ Sugerido por un invitado
                             </span>
                           )}
                           {gift.is_hidden && (
-                            <span className="rounded bg-gray-200 px-1.5 py-0.5 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                            <span className="rounded bg-gray-200 px-1.5 py-0.5 text-gray-700">
                               Oculto para los invitados
                             </span>
                           )}
                         </p>
                       )}
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                      <p className="text-sm text-gray-600">
                         {gift.price_estimate !== null
                           ? formatearPrecio(gift.price_estimate)
                           : "Sin precio"}
@@ -122,8 +122,8 @@ async function Gifts({ params }: { params: Promise<{ id: string }> }) {
                     <span
                       className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${
                         reserved
-                          ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                          : "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-green-100 text-green-800"
                       }`}
                     >
                       {reserved
@@ -178,7 +178,7 @@ async function Gifts({ params }: { params: Promise<{ id: string }> }) {
                             ? `"${gift.name}" ya está apartado. ¿Borrarlo de todos modos?`
                             : `¿Borrar "${gift.name}"?`
                         }
-                        className={`${smallButton} text-red-700 dark:text-red-400`}
+                        className={`${smallButton} text-red-700`}
                       >
                         Borrar
                       </ConfirmButton>

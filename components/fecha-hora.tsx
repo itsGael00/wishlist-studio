@@ -1,20 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { FieldError, fieldClass } from "@/components/ui";
 import { formatearFecha, localInputToIso } from "@/lib/fechas";
 
 // Selector de fecha y hora del evento en un solo calendario (issues #28 y #31).
-// Es un componente propio (sin librerías) que se abre en una ventana:
-//   1. Mes y año: flechas para el año y una cuadrícula con los 12 meses.
-//   2. Día: el calendario de ese mes.
-//   3. Hora: tres ruedas como la alarma del iPhone (hora, minutos, a.m./p.m.)
-//      que se giran deslizando hacia arriba o abajo; "Listo" cierra.
+// Es un componente propio (sin librerías). Desde dic 2026 ya no es una
+// ventana que tapa la pantalla: se DESPLIEGA debajo del campo y empuja
+// lo de abajo (diseño previo en plan/ajustes/diseno-previo.html):
+//   - Izquierda: el calendario del mes, con flechas para cambiar de mes.
+//     Tocar el nombre del mes muestra los 12 meses y el año.
+//   - Derecha: la hora en tres ruedas como la alarma del iPhone (hora,
+//     minutos, a.m./p.m.). En el celular va debajo del calendario.
+//   - "Listo" guarda y cierra; "Cancelar" cierra sin cambiar nada.
 // Todo son botones, así que en el celular nunca sale el teclado, y Enter
 // no guarda el formulario. Manda "starts_at_date" (AAAA-MM-DD) y
 // "starts_at_time" (HH:MM) en campos ocultos; el servidor los junta.
 
-type Paso = "mes" | "dia" | "hora";
+type Vista = "dias" | "meses";
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const MESES_LARGO = [
@@ -138,8 +141,8 @@ function a24({ hora, minutos, ampm }: { hora: string; minutos: string; ampm: str
 }
 
 const botonBase = "rounded-lg py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-30";
-const botonNormal = `${botonBase} hover:bg-gray-100 dark:hover:bg-gray-800`;
-const botonElegido = `${botonBase} bg-gray-900 font-medium text-white dark:bg-white dark:text-gray-900`;
+const botonNormal = `${botonBase} hover:bg-gray-100`;
+const botonElegido = `${botonBase} bg-gray-900 font-medium text-white`;
 
 export function FechaHora({
   defaultValue,
@@ -149,39 +152,38 @@ export function FechaHora({
   error?: string;
 }) {
   const hoy = useSyncExternalStore(sinSuscripcion, hoyTexto, () => "");
+  // Lo guardado (va en los campos ocultos del formulario).
   const [fecha, setFecha] = useState(defaultValue?.slice(0, 10) ?? "");
   const [hora, setHora] = useState(defaultValue?.slice(11, 16) ?? "");
-  const [paso, setPaso] = useState<Paso>("mes");
-  // El mes que se está viendo en el calendario (puede no ser el elegido).
-  const [vista, setVista] = useState({ anio: 0, mes: 0 });
+  // Lo que se está eligiendo con el panel abierto (se guarda con "Listo").
+  const [abierto, setAbierto] = useState(false);
+  const [dia, setDia] = useState("");
   const [rueda, setRueda] = useState(a12(""));
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [vista, setVista] = useState<Vista>("dias");
+  // El mes que se está viendo (puede no ser el elegido).
+  const [mesVisto, setMesVisto] = useState({ anio: 0, mes: 0 });
+  const panelId = useId();
 
   function abrir() {
     const base = fecha || hoy || "2027-01-01";
-    setVista({ anio: Number(base.slice(0, 4)), mes: Number(base.slice(5, 7)) - 1 });
+    setMesVisto({ anio: Number(base.slice(0, 4)), mes: Number(base.slice(5, 7)) - 1 });
+    setDia(fecha);
     setRueda(a12(hora));
-    setPaso("mes");
-    dialogRef.current?.showModal();
+    setVista("dias");
+    setAbierto(true);
   }
 
-  function cerrar() {
-    dialogRef.current?.close();
-  }
-
-  function elegirMes(mes: number) {
-    setVista((v) => ({ ...v, mes }));
-    setPaso("dia");
-  }
-
-  function elegirDia(dia: number) {
-    setFecha(`${vista.anio}-${dos(vista.mes + 1)}-${dos(dia)}`);
-    setPaso("hora");
-  }
-
-  function listoHora() {
+  function listo() {
+    if (dia) setFecha(dia);
     setHora(a24(rueda));
-    cerrar();
+    setAbierto(false);
+  }
+
+  function moverMes(cuanto: number) {
+    setMesVisto(({ anio, mes }) => {
+      const total = anio * 12 + mes + cuanto;
+      return { anio: Math.floor(total / 12), mes: total % 12 };
+    });
   }
 
   // Días pasados no se pueden elegir (al editar, el que ya tenías sí).
@@ -191,7 +193,7 @@ export function FechaHora({
     `${anio}-${dos(mes + 1)}` < hoy.slice(0, 7) &&
     `${anio}-${dos(mes + 1)}` !== defaultValue?.slice(0, 7);
 
-  // Texto del botón: la fecha en palabras, o lo que falta.
+  // Texto del campo: la fecha en palabras, o lo que falta.
   let resumen = "Elige fecha y hora";
   if (fecha && hora) {
     try {
@@ -204,148 +206,135 @@ export function FechaHora({
     resumen = `${d} de ${MESES_LARGO[m - 1]} de ${a} · falta la hora`;
   }
 
-  const fechaElegida = fecha ? fecha.split("-").map(Number) : null;
+  const diaElegido = dia ? dia.split("-").map(Number) : null;
+  const flecha = "grid size-9 place-items-center rounded-lg text-xl hover:bg-gray-100 disabled:opacity-30";
 
   return (
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1 text-sm font-medium">Fecha y hora * (hora de Monterrey)</legend>
       <input type="hidden" name="starts_at_date" value={fecha} />
       <input type="hidden" name="starts_at_time" value={hora} />
-      <button
-        type="button"
-        onClick={abrir}
-        className={`${fieldClass(error)} flex items-center gap-2 text-left ${fecha ? "" : "text-gray-500"}`}
-      >
-        <span aria-hidden>📅</span>
-        <span className="first-letter:uppercase">{resumen}</span>
-      </button>
-      <FieldError message={error} />
+      <div>
+        <button
+          type="button"
+          aria-expanded={abierto}
+          aria-controls={panelId}
+          onClick={() => (abierto ? setAbierto(false) : abrir())}
+          className={`${fieldClass(error)} flex items-center gap-2 text-left ${fecha ? "" : "text-gray-500"} ${
+            abierto ? "rounded-b-none border-gray-900" : ""
+          }`}
+        >
+          <span aria-hidden>📅</span>
+          <span className="first-letter:uppercase">{resumen}</span>
+          <span aria-hidden className={`ml-auto transition-transform ${abierto ? "rotate-180" : ""}`}>
+            ▾
+          </span>
+        </button>
 
-      <dialog
-        ref={dialogRef}
-        // Tocar el fondo oscuro la cierra (lo que ya elegiste se queda).
-        onClick={(ev) => {
-          if (ev.target === dialogRef.current) cerrar();
-        }}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-white p-0 text-gray-900 shadow-xl backdrop:bg-black/50 dark:bg-gray-900 dark:text-gray-100"
-      >
-        <div className="flex flex-col gap-3 p-4">
-          {/* Migas: puedes regresar a un paso anterior */}
-          <div className="flex items-center gap-1 text-sm">
-            <button
-              type="button"
-              onClick={() => setPaso("mes")}
-              className="font-semibold"
-            >
-              {paso === "mes" ? "Mes y año" : `${MESES_LARGO[vista.mes]} ${vista.anio}`}
-            </button>
-            {paso !== "mes" && (
-              <>
-                <span className="text-gray-400">›</span>
-                <button
-                  type="button"
-                  onClick={() => setPaso("dia")}
-                  className="font-semibold"
-                >
-                  {paso === "dia" ? "Día" : fecha.slice(8, 10).replace(/^0/, "")}
-                </button>
-              </>
-            )}
-            {paso === "hora" && (
-              <>
-                <span className="text-gray-400">›</span>
-                <span className="font-semibold">Hora</span>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={cerrar}
-              aria-label="Cerrar"
-              className="ml-auto px-2 text-lg leading-none text-gray-500"
-            >
-              ×
-            </button>
-          </div>
-
-          {paso === "mes" && (
-            <>
+        {abierto && (
+          <div
+            id={panelId}
+            // Escape cierra sin guardar, como "Cancelar".
+            onKeyDown={(ev) => {
+              if (ev.key === "Escape") setAbierto(false);
+            }}
+            className="grid gap-5 rounded-b-lg border border-t-0 border-gray-900 bg-white p-3 sm:grid-cols-[1.3fr_1fr] sm:p-4"
+          >
+            {/* Calendario */}
+            <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <button
                   type="button"
-                  aria-label="Año anterior"
-                  onClick={() => setVista((v) => ({ ...v, anio: v.anio - 1 }))}
-                  className="px-3 py-1 text-lg"
+                  aria-label={vista === "dias" ? "Mes anterior" : "Año anterior"}
+                  onClick={() =>
+                    vista === "dias" ? moverMes(-1) : setMesVisto((v) => ({ ...v, anio: v.anio - 1 }))
+                  }
+                  className={flecha}
                 >
                   ‹
                 </button>
-                <span className="font-semibold">{vista.anio}</span>
                 <button
                   type="button"
-                  aria-label="Año siguiente"
-                  onClick={() => setVista((v) => ({ ...v, anio: v.anio + 1 }))}
-                  className="px-3 py-1 text-lg"
+                  // Tocar el mes cambia entre los días y la lista de meses.
+                  onClick={() => setVista(vista === "dias" ? "meses" : "dias")}
+                  className="rounded-lg px-2 py-1 font-semibold first-letter:uppercase hover:bg-gray-100"
+                >
+                  {vista === "dias" ? `${MESES_LARGO[mesVisto.mes]} ${mesVisto.anio}` : mesVisto.anio}
+                </button>
+                <button
+                  type="button"
+                  aria-label={vista === "dias" ? "Mes siguiente" : "Año siguiente"}
+                  onClick={() =>
+                    vista === "dias" ? moverMes(1) : setMesVisto((v) => ({ ...v, anio: v.anio + 1 }))
+                  }
+                  className={flecha}
                 >
                   ›
                 </button>
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                {MESES.map((nombre, i) => {
-                  const elegido = fechaElegida?.[0] === vista.anio && fechaElegida?.[1] === i + 1;
-                  return (
-                    <button
-                      key={nombre}
-                      type="button"
-                      disabled={mesPasado(vista.anio, i)}
-                      onClick={() => elegirMes(i)}
-                      className={elegido ? botonElegido : botonNormal}
-                    >
-                      {nombre}
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
 
-          {paso === "dia" && (
-            <div className="grid grid-cols-7 gap-1 text-center">
-              {SEMANA.map((d, i) => (
-                <span key={i} className="py-1 text-xs text-gray-500">
-                  {d}
-                </span>
-              ))}
-              {casillasDelMes(vista.anio, vista.mes).map((dia, i) => {
-                if (dia === null) return <span key={i} />;
-                const texto = `${vista.anio}-${dos(vista.mes + 1)}-${dos(dia)}`;
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    disabled={esPasado(texto)}
-                    onClick={() => elegirDia(dia)}
-                    className={texto === fecha ? botonElegido : botonNormal}
-                  >
-                    {dia}
-                  </button>
-                );
-              })}
+              {vista === "meses" ? (
+                <div className="grid grid-cols-3 gap-2">
+                  {MESES.map((nombre, i) => {
+                    const elegido = diaElegido?.[0] === mesVisto.anio && diaElegido?.[1] === i + 1;
+                    return (
+                      <button
+                        key={nombre}
+                        type="button"
+                        disabled={mesPasado(mesVisto.anio, i)}
+                        onClick={() => {
+                          setMesVisto((v) => ({ ...v, mes: i }));
+                          setVista("dias");
+                        }}
+                        className={elegido ? botonElegido : botonNormal}
+                      >
+                        {nombre}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="grid grid-cols-7 gap-0.5 text-center">
+                  {SEMANA.map((d, i) => (
+                    <span key={i} className="py-1 text-xs text-gray-500">
+                      {d}
+                    </span>
+                  ))}
+                  {casillasDelMes(mesVisto.anio, mesVisto.mes).map((n, i) => {
+                    if (n === null) return <span key={i} />;
+                    const texto = `${mesVisto.anio}-${dos(mesVisto.mes + 1)}-${dos(n)}`;
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        disabled={esPasado(texto)}
+                        aria-pressed={texto === dia}
+                        onClick={() => setDia(texto)}
+                        className={texto === dia ? botonElegido : botonNormal}
+                      >
+                        {n}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          )}
 
-          {paso === "hora" && (
-            <>
+            {/* Hora */}
+            <div className="flex flex-col gap-2">
+              <span className="font-semibold">Hora</span>
               <div className="relative grid grid-cols-3">
                 {/* La franja del centro marca lo elegido */}
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-0 rounded-lg bg-gray-100 dark:bg-gray-800"
+                  className="pointer-events-none absolute inset-x-0 rounded-lg bg-gray-100"
                   style={{ top: 2 * ALTO, height: ALTO }}
                 />
                 <Rueda
                   etiqueta="Hora"
                   opciones={HORAS}
                   valor={rueda.hora}
-                  onCambio={(hora) => setRueda((r) => ({ ...r, hora }))}
+                  onCambio={(h) => setRueda((r) => ({ ...r, hora: h }))}
                 />
                 <Rueda
                   etiqueta="Minutos"
@@ -360,17 +349,30 @@ export function FechaHora({
                   onCambio={(ampm) => setRueda((r) => ({ ...r, ampm }))}
                 />
               </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 sm:col-span-2">
+              {!dia && <span className="mr-auto text-sm text-gray-600">Elige un día</span>}
               <button
                 type="button"
-                onClick={listoHora}
-                className="rounded-lg bg-gray-900 py-2 font-medium text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
+                onClick={() => setAbierto(false)}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:border-gray-900"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={listo}
+                disabled={!dia}
+                className="rounded-lg bg-gray-900 px-5 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
               >
                 Listo
               </button>
-            </>
-          )}
-        </div>
-      </dialog>
+            </div>
+          </div>
+        )}
+      </div>
+      <FieldError message={error} />
     </fieldset>
   );
 }
